@@ -13,6 +13,7 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.equal(DEFAULT_DESIGN_THEME, "bistrot");
   assert.match(html, /<title>Mon Café<\/title>/);
   assert.match(html, /<h1>Mon Café<\/h1>/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/icon\.svg">/);
   assert.match(html, /id="sync-btn"/);
   assert.match(html, /id="theme-toggle-btn"/);
   assert.doesNotMatch(html, /Comptoir Café/);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "comptoir-cafe-v1";
+const CACHE_NAME = "mon-cafe-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
