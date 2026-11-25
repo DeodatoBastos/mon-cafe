@@ -5,6 +5,7 @@ import { JsonCountsRepository } from "./countsRepository.js";
 import { NodeTextFileGateway } from "./fileStorage.js";
 import { CafeHttpRouter } from "./httpRouter.js";
 import { ConsoleJsonLogger, formatStartupBanner } from "./logger.js";
+import { formatListenError, resolveServerConfig } from "./serverConfig.js";
 import { LocalStaticAssetGateway } from "./staticAssets.js";
 
 const MAX_BODY_BYTES = 8192;
@@ -12,17 +13,6 @@ const MAX_BODY_BYTES = 8192;
 function resolveProjectRoot(): string {
   const currentDir = dirname(fileURLToPath(import.meta.url));
   return resolve(currentDir, "../../..");
-}
-
-function parsePort(rawPort: string | undefined): number {
-  if (rawPort === undefined || rawPort === "") {
-    return 8080;
-  }
-  const parsed = Number(rawPort);
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
-    throw new RangeError(`Invalid PORT "${rawPort}": expected integer 1..65535`);
-  }
-  return parsed;
 }
 
 async function readRequestBody(req: IncomingMessage): Promise<string> {
@@ -63,19 +53,31 @@ async function handleNodeRequest(
   }
 }
 
-function startServer(): void {
-  const projectRoot = resolveProjectRoot();
-  const host = process.env.HOST ?? "0.0.0.0";
-  const port = parsePort(process.env.PORT);
+function buildRouter(projectRoot: string, logger: ConsoleJsonLogger): CafeHttpRouter {
   const dataFile = process.env.DATA_FILE ?? resolve(projectRoot, "data/counts.json");
   const publicDir = resolve(projectRoot, "public");
-  const logger = new ConsoleJsonLogger();
   const fileGateway = new NodeTextFileGateway();
   const repository = new JsonCountsRepository(fileGateway, dataFile, logger);
   const assets = new LocalStaticAssetGateway(fileGateway, publicDir);
-  const router = new CafeHttpRouter(repository, assets, logger);
+  return new CafeHttpRouter(repository, assets, logger);
+}
+
+function startServer(): void {
+  const projectRoot = resolveProjectRoot();
+  const { host, port } = resolveServerConfig(
+    process.argv.slice(2),
+    process.env.HOST,
+    process.env.PORT
+  );
+  const logger = new ConsoleJsonLogger();
+  const router = buildRouter(projectRoot, logger);
   const server = createServer((req, res) => {
     void handleNodeRequest(router, logger, req, res);
+  });
+  server.on("error", (error: NodeJS.ErrnoException) => {
+    logger.log("error", { event: "listen_failed", detail: error.message });
+    process.stderr.write(formatListenError(error, host, port));
+    process.exitCode = 1;
   });
   server.listen(port, host, () => {
     process.stdout.write(formatStartupBanner(host, port));
