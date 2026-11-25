@@ -56,40 +56,6 @@
   color-scheme: dark;
 }
 
-[data-theme="minimal"] {
-  --radius-card: 12px;
-  --radius-pill: 10px;
-  --bg-page: #f4f6f8;
-  --bg-card: #ffffff;
-  --bg-elevated: #e7ecef;
-  --bg-accent: #184e5e;
-  --bg-accent-soft: #dfecee;
-  --bg-danger: #b3261e;
-  --text-primary: #141c21;
-  --text-secondary: #4c5a63;
-  --text-on-accent: #ffffff;
-  --border-subtle: #cbd4da;
-  --focus-ring: #141c21;
-  --card-shadow: 0 1px 3px rgb(20 28 33 / 0.08);
-}
-
-[data-theme="ardoise"] {
-  --radius-card: 14px;
-  --bg-page: #161d21;
-  --bg-card: #202a30;
-  --bg-elevated: #2a373f;
-  --bg-accent: #5eb898;
-  --bg-accent-soft: #213a35;
-  --bg-danger: #e26d5c;
-  --text-primary: #f2f5f7;
-  --text-secondary: #b4c2ca;
-  --text-on-accent: #0d1d17;
-  --border-subtle: #394851;
-  --focus-ring: #f2f5f7;
-  --card-shadow: none;
-  color-scheme: dark;
-}
-
 *,
 *::before,
 *::after {
@@ -150,10 +116,6 @@ h1 {
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
   color: var(--text-secondary);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 .sync-badge[data-mode="server"] {
@@ -176,7 +138,7 @@ h1 {
 
 .total-copy {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.65rem;
 }
 
@@ -186,6 +148,7 @@ h1 {
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  line-height: 1;
 }
 
 .total-value {
@@ -193,10 +156,13 @@ h1 {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 .total-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -238,14 +204,18 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-.close-icon-btn {
+.theme-toggle-btn {
   inline-size: var(--target-size);
   block-size: var(--target-size);
   padding: 0;
   display: grid;
   place-items: center;
-  font-size: 1.05rem;
-  line-height: 1;
+}
+
+.theme-icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  display: block;
 }
 
 .action-btn {
@@ -362,32 +332,7 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ardoise Café compact 2-column grid layout */
-[data-theme="ardoise"] .drink-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-[data-theme="ardoise"] .drink-card {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 0.65rem;
-  gap: 0.55rem;
-}
-
-[data-theme="ardoise"] .drink-card:last-child {
-  grid-column: 1 / -1;
-}
-
-[data-theme="ardoise"] .drink-tap {
-  padding: 0.15rem;
-}
-
-[data-theme="ardoise"] .drink-stepper {
-  justify-content: space-between;
-}
-
-/* Native <dialog> modals */
+/* Native <dialog> modal */
 .modal-sheet {
   inline-size: min(92vw, 28rem);
   border: 1px solid var(--border-subtle);
@@ -416,74 +361,6 @@ button:focus-visible {
   text-wrap: pretty;
 }
 
-.design-grid {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.design-option {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  padding: 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  text-align: left;
-}
-
-.design-option[aria-pressed="true"] {
-  border-color: var(--bg-accent);
-  border-width: 2px;
-  background-color: var(--bg-accent-soft);
-}
-
-.design-swatch {
-  flex: 0 0 auto;
-  inline-size: 2.2rem;
-  block-size: 2.2rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-subtle);
-}
-
-.design-swatch[data-swatch="bistrot"] {
-  background: linear-gradient(135deg, #faf6f0 55%, #8f3d22 55%);
-}
-
-.design-swatch[data-swatch="noir"] {
-  background: linear-gradient(135deg, #11100f 55%, #d99b4e 55%);
-}
-
-.design-swatch[data-swatch="minimal"] {
-  background: linear-gradient(135deg, #ffffff 55%, #184e5e 55%);
-}
-
-.design-swatch[data-swatch="ardoise"] {
-  background: linear-gradient(135deg, #161d21 55%, #5eb898 55%);
-}
-
-.design-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.design-title {
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.design-desc {
-  font-weight: 400;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
-.design-tag {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--bg-accent);
-}
-
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -508,9 +385,5 @@ button:focus-visible {
   button,
   .modal-sheet {
     border: 1px solid CanvasText;
-  }
-
-  .design-option[aria-pressed="true"] {
-    outline: 2px solid Highlight;
   }
 }

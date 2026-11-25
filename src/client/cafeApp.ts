@@ -1,4 +1,4 @@
-import { findDesignTheme, type DesignThemeId } from "../shared/designThemes.js";
+import { findDesignTheme, toggleDesignTheme } from "../shared/designThemes.js";
 import { DRINK_CATALOG, type DrinkSlug } from "../shared/drinkCatalog.js";
 import { CafeDomRenderer } from "./cafeRenderer.js";
 import {
@@ -45,10 +45,12 @@ async function bootstrapCafeApp(): Promise<void> {
         renderer.renderState(nextState, "Tous les compteurs ont été remis à zéro.");
       });
     },
-    onSelectTheme: (themeId: DesignThemeId) => {
-      const nextState = controller.selectTheme(themeId);
-      const themeName = findDesignTheme(themeId).name;
-      renderer.renderState(nextState, `Design sélectionné : ${themeName}.`);
+    onToggleTheme: () => {
+      const currentTheme = controller.readState().themeId;
+      const nextTheme = toggleDesignTheme(currentTheme);
+      const nextState = controller.selectTheme(nextTheme);
+      const themeName = findDesignTheme(nextTheme).name;
+      renderer.renderState(nextState, `Thème : ${themeName}.`);
     }
   });
 

@@ -1,8 +1,6 @@
 import {
-  DESIGN_THEMES,
   findDesignTheme,
-  type DesignThemeId,
-  type DesignThemeMeta
+  type DesignThemeId
 } from "../shared/designThemes.js";
 import {
   DRINK_CATALOG,
@@ -11,14 +9,14 @@ import {
   type DrinkSlug
 } from "../shared/drinkCatalog.js";
 import type { CafeViewState } from "./countsStore.js";
-import { renderDrinkIconSvg } from "./iconSvg.js";
+import { renderDrinkIconSvg, renderThemeToggleIconSvg } from "./iconSvg.js";
 
 export interface CafeDomHooks {
   onDelta(slug: DrinkSlug, delta: number): void;
   onUndo(): void;
   onRequestReset(): void;
   onConfirmReset(): void;
-  onSelectTheme(themeId: DesignThemeId): void;
+  onToggleTheme(): void;
 }
 
 /**
@@ -36,7 +34,6 @@ export class CafeDomRenderer {
 
   mount(): void {
     this.renderDrinkCards();
-    this.renderThemeOptions();
     this.bindGlobalControls();
   }
 
@@ -48,11 +45,6 @@ export class CafeDomRenderer {
     if (announcement) {
       this.announce(announcement);
     }
-  }
-
-  openDesignDialog(): void {
-    const dialog = this.queryElement<HTMLDialogElement>("#design-dialog");
-    dialog.showModal();
   }
 
   openResetDialog(): void {
@@ -122,36 +114,9 @@ export class CafeDomRenderer {
     return button;
   }
 
-  private renderThemeOptions(): void {
-    const container = this.queryElement<HTMLDivElement>("#design-options");
-    container.innerHTML = "";
-    for (const theme of DESIGN_THEMES) {
-      container.appendChild(this.createThemeButton(theme));
-    }
-  }
-
-  private createThemeButton(theme: DesignThemeMeta): HTMLButtonElement {
-    const button = this.doc.createElement("button");
-    button.type = "button";
-    button.className = "design-option";
-    button.dataset.themeOption = theme.id;
-    button.setAttribute("aria-pressed", "false");
-    button.innerHTML =
-      `<span class="design-swatch" data-swatch="${theme.id}" aria-hidden="true"></span>` +
-      `<span class="design-meta">` +
-      `<span class="design-title">${theme.name}</span>` +
-      `<span class="design-desc">${theme.tagline}</span>` +
-      `<span class="design-tag">${theme.layoutLabel}</span>` +
-      `</span>`;
-    button.addEventListener("click", () => {
-      this.hooks.onSelectTheme(theme.id);
-    });
-    return button;
-  }
-
   private bindGlobalControls(): void {
-    this.queryElement("#open-design-btn").addEventListener("click", () =>
-      this.openDesignDialog()
+    this.queryElement("#theme-toggle-btn").addEventListener("click", () =>
+      this.hooks.onToggleTheme()
     );
     this.queryElement("#undo-btn").addEventListener("click", () =>
       this.hooks.onUndo()
@@ -159,17 +124,12 @@ export class CafeDomRenderer {
     this.queryElement("#reset-btn").addEventListener("click", () =>
       this.hooks.onRequestReset()
     );
-    this.bindDialogClose("#close-design-btn", "#design-dialog");
-    this.bindDialogClose("#cancel-reset-btn", "#reset-dialog");
+    this.queryElement("#cancel-reset-btn").addEventListener("click", () => {
+      this.queryElement<HTMLDialogElement>("#reset-dialog").close();
+    });
     this.queryElement("#confirm-reset-btn").addEventListener("click", () => {
       this.queryElement<HTMLDialogElement>("#reset-dialog").close();
       this.hooks.onConfirmReset();
-    });
-  }
-
-  private bindDialogClose(buttonSelector: string, dialogSelector: string): void {
-    this.queryElement(buttonSelector).addEventListener("click", () => {
-      this.queryElement<HTMLDialogElement>(dialogSelector).close();
     });
   }
 
@@ -180,17 +140,18 @@ export class CafeDomRenderer {
     if (themeMeta) {
       themeMeta.setAttribute("content", meta.themeColor);
     }
-    const labelEl = this.queryElement("#active-theme-name");
-    labelEl.textContent = meta.name;
-    this.syncThemeOptionButtons(themeId);
+    this.syncThemeToggleButton(themeId);
   }
 
-  private syncThemeOptionButtons(activeId: DesignThemeId): void {
-    const buttons = this.doc.querySelectorAll<HTMLButtonElement>("[data-theme-option]");
-    for (const button of buttons) {
-      const selected = button.dataset.themeOption === activeId;
-      button.setAttribute("aria-pressed", selected ? "true" : "false");
-    }
+  private syncThemeToggleButton(themeId: DesignThemeId): void {
+    const button = this.queryElement<HTMLButtonElement>("#theme-toggle-btn");
+    const isDark = themeId === "noir";
+    button.innerHTML = renderThemeToggleIconSvg(themeId);
+    button.setAttribute("aria-pressed", isDark ? "true" : "false");
+    button.setAttribute(
+      "aria-label",
+      isDark ? "Passer au thème clair" : "Passer au thème sombre"
+    );
   }
 
   private updateCountsDisplay(state: CafeViewState): void {

@@ -23,17 +23,18 @@
             <h1>Comptoir Café</h1>
             <p class="header-sub">
               <span id="sync-status" class="sync-badge" data-mode="local">Mémoire locale</span>
-              <span class="dot-sep" aria-hidden="true">/</span>
-              <span id="active-theme-name">Bistrot Parisien</span>
             </p>
           </div>
           <button
             type="button"
-            id="open-design-btn"
-            class="ghost-btn"
-            aria-haspopup="dialog"
+            id="theme-toggle-btn"
+            class="ghost-btn theme-toggle-btn"
+            aria-label="Passer au thème sombre"
+            aria-pressed="false"
           >
-            Design
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
           </button>
         </div>
 
@@ -59,24 +60,6 @@
 
       <p id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
     </div>
-
-    <dialog id="design-dialog" class="modal-sheet" aria-labelledby="design-dialog-title">
-      <div class="dialog-head">
-        <h2 id="design-dialog-title">Choisir un design</h2>
-        <button
-          type="button"
-          id="close-design-btn"
-          class="ghost-btn close-icon-btn"
-          aria-label="Fermer"
-        >
-          X
-        </button>
-      </div>
-      <p class="dialog-intro">
-        Appuyez sur un style pour l'appliquer immédiatement.
-      </p>
-      <div id="design-options" class="design-grid"></div>
-    </dialog>
 
     <dialog id="reset-dialog" class="modal-sheet" aria-labelledby="reset-dialog-title">
       <div class="dialog-head">

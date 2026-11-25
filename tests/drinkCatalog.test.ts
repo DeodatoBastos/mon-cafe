@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findDesignTheme, isDesignThemeId } from "../src/shared/designThemes.js";
+import {
+  findDesignTheme,
+  isDesignThemeId,
+  toggleDesignTheme
+} from "../src/shared/designThemes.js";
 import {
   DRINK_CATALOG,
   applyDrinkDelta,
@@ -81,10 +85,13 @@ test("buildDrinkSnapshot computes total and preserves timestamp", () => {
   assert.equal(snapshot.updatedAt, "2026-11-25T20:00:00.000Z");
 });
 
-test("design theme helpers validate and resolve metadata", () => {
+test("design theme helpers validate, toggle, and resolve metadata", () => {
+  assert.equal(isDesignThemeId("bistrot"), true);
   assert.equal(isDesignThemeId("noir"), true);
   assert.equal(isDesignThemeId("neon"), false);
-  assert.equal(findDesignTheme("ardoise").name, "Ardoise Café");
+  assert.equal(toggleDesignTheme("bistrot"), "noir");
+  assert.equal(toggleDesignTheme("noir"), "bistrot");
+  assert.equal(findDesignTheme("noir").name, "Espresso Noir");
   assert.throws(
     () => findDesignTheme("unknown" as "bistrot"),
     /Unknown design theme "unknown"/
