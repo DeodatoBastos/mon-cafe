@@ -141,6 +141,7 @@ h1 {
 }
 
 .total-copy {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -148,6 +149,7 @@ h1 {
 }
 
 .total-label {
+  flex: 0 0 auto;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -158,12 +160,15 @@ h1 {
 }
 
 .total-value {
+  flex: 1 1 auto;
   font-size: 1.55rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .total-actions {
