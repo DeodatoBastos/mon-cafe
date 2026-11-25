@@ -10,6 +10,21 @@ function wrapCupSvg(paths: string): string {
 }
 
 /**
+ * Return a two-curved-arrows sync SVG icon matching the header toolbar style.
+ * Example: `syncBtn.innerHTML = renderSyncIconSvg();`
+ */
+export function renderSyncIconSvg(): string {
+  return (
+    `<svg class="header-icon" viewBox="0 0 24 24" fill="none" ` +
+    `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ` +
+    `stroke-linejoin="round" aria-hidden="true">` +
+    `<path d="M20 7a9 9 0 0 0-15.5-2.5"/><path d="M20 3v4h-4"/>` +
+    `<path d="M4 17a9 9 0 0 0 15.5 2.5"/><path d="M4 21v-4h4"/>` +
+    `</svg>`
+  );
+}
+
+/**
  * Return a minimalist sun (when dark) or moon (when light) SVG for the theme toggle.
  * Example: `button.innerHTML = renderThemeToggleIconSvg("bistrot");`
  */
@@ -23,7 +38,7 @@ export function renderThemeToggleIconSvg(activeTheme: DesignThemeId): string {
         `<path d="M2 12h2"/><path d="M20 12h2"/>` +
         `<path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`;
   return (
-    `<svg class="theme-icon" viewBox="0 0 24 24" fill="none" ` +
+    `<svg class="header-icon" viewBox="0 0 24 24" fill="none" ` +
     `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ` +
     `stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
   );

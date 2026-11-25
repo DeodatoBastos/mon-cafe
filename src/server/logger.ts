@@ -37,7 +37,7 @@ export class ConsoleJsonLogger implements StructuredLogger {
  */
 export function formatStartupBanner(host: string, port: number): string {
   return [
-    `Comptoir Cafe server listening on http://${host}:${port}`,
+    `Mon Cafe server listening on http://${host}:${port}`,
     `Tailscale HTTPS example: tailscale serve --https 8443 http://127.0.0.1:${port}`
   ].join("\n") + "\n";
 }

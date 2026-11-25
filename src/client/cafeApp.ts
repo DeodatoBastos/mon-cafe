@@ -51,6 +51,15 @@ async function bootstrapCafeApp(): Promise<void> {
       const nextState = controller.selectTheme(nextTheme);
       const themeName = findDesignTheme(nextTheme).name;
       renderer.renderState(nextState, `Thème : ${themeName}.`);
+    },
+    onSync: () => {
+      void controller.syncFromServer().then((nextState) => {
+        const message =
+          nextState.syncMode === "server"
+            ? "Compteurs synchronisés."
+            : "Serveur inaccessible, mémoire locale active.";
+        renderer.renderState(nextState, message);
+      });
     }
   });
 

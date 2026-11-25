@@ -4,22 +4,26 @@ import { resolve } from "node:path";
 import test from "node:test";
 import { DEFAULT_DESIGN_THEME, DESIGN_THEMES } from "../src/shared/designThemes.js";
 
-test("index.html uses Bistrot Parisien default, sun/moon toggle, and omits design name", () => {
+test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle", () => {
   const htmlPath = resolve(process.cwd(), "public/index.html");
   const html = readFileSync(htmlPath, "utf8");
 
   assert.equal(DESIGN_THEMES.length, 2);
   assert.equal(DESIGN_THEMES[0]?.id, "bistrot");
   assert.equal(DEFAULT_DESIGN_THEME, "bistrot");
-  assert.match(html, /<html lang="fr" data-theme="bistrot">/);
+  assert.match(html, /<title>Mon Café<\/title>/);
+  assert.match(html, /<h1>Mon Café<\/h1>/);
+  assert.match(html, /id="sync-btn"/);
   assert.match(html, /id="theme-toggle-btn"/);
-  assert.doesNotMatch(html, /active-theme-name/);
+  assert.doesNotMatch(html, /Comptoir Café/);
+  assert.doesNotMatch(html, /id="sync-status"/);
   assert.doesNotMatch(html, /id="design-dialog"/);
 });
 
-test("styles.css vertically centers total-copy label and number", () => {
+test("styles.css centers total-copy and keeps total-banner on a single row", () => {
   const cssPath = resolve(process.cwd(), "public/styles.css");
   const css = readFileSync(cssPath, "utf8");
 
   assert.match(css, /\.total-copy\s*\{[^}]*align-items:\s*center;/);
+  assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
 });

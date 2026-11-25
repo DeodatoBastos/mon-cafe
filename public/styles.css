@@ -112,47 +112,53 @@ h1 {
   line-height: 1.15;
 }
 
-.header-sub {
-  margin: 0.2rem 0 0;
-  font-size: 0.85rem;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+#sync-btn {
   color: var(--text-secondary);
 }
 
-.sync-badge[data-mode="server"] {
+#sync-btn[data-mode="server"] {
   color: var(--bg-accent);
-  font-weight: 600;
 }
 
 .total-banner {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  padding: 0.75rem 0.9rem;
+  padding: 0.65rem 0.75rem;
   box-shadow: var(--card-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
 .total-copy {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
+  min-inline-size: 0;
 }
 
 .total-label {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .total-value {
-  font-size: 1.85rem;
+  font-size: 1.55rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -163,7 +169,8 @@ h1 {
 .total-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 button {
@@ -204,7 +211,7 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-.theme-toggle-btn {
+.icon-square-btn {
   inline-size: var(--target-size);
   block-size: var(--target-size);
   padding: 0;
@@ -212,7 +219,7 @@ button:focus-visible {
   place-items: center;
 }
 
-.theme-icon {
+.header-icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   display: block;
@@ -221,7 +228,8 @@ button:focus-visible {
 .action-btn {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
-  padding-inline: 0.85rem;
+  padding-inline: 0.7rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -258,10 +266,10 @@ button:focus-visible {
   background: transparent;
   color: var(--text-primary);
   text-align: left;
-  padding: 0.35rem 0.45rem;
+  padding: 0.3rem 0.35rem;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
 }
 
 .drink-icon-wrap {

@@ -1,6 +1,6 @@
 {
-  "name": "Comptoir Café",
-  "short_name": "Café",
+  "name": "Mon Café",
+  "short_name": "Mon Café",
   "description": "Compteur mobile de boissons chaudes en français",
   "start_url": "/",
   "id": "/",

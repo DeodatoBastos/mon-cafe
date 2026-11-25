@@ -9,7 +9,7 @@ import {
   type DrinkSlug
 } from "../shared/drinkCatalog.js";
 import type { CafeViewState } from "./countsStore.js";
-import { renderDrinkIconSvg, renderThemeToggleIconSvg } from "./iconSvg.js";
+import { renderDrinkIconSvg, renderSyncIconSvg, renderThemeToggleIconSvg } from "./iconSvg.js";
 
 export interface CafeDomHooks {
   onDelta(slug: DrinkSlug, delta: number): void;
@@ -17,6 +17,7 @@ export interface CafeDomHooks {
   onRequestReset(): void;
   onConfirmReset(): void;
   onToggleTheme(): void;
+  onSync(): void;
 }
 
 /**
@@ -115,6 +116,9 @@ export class CafeDomRenderer {
   }
 
   private bindGlobalControls(): void {
+    this.queryElement("#sync-btn").addEventListener("click", () =>
+      this.hooks.onSync()
+    );
     this.queryElement("#theme-toggle-btn").addEventListener("click", () =>
       this.hooks.onToggleTheme()
     );
@@ -174,10 +178,15 @@ export class CafeDomRenderer {
   }
 
   private updateSyncBadge(state: CafeViewState): void {
-    const badge = this.queryElement<HTMLElement>("#sync-status");
-    badge.textContent =
-      state.syncMode === "server" ? "Synchronisé" : "Mémoire locale";
-    badge.dataset.mode = state.syncMode;
+    const syncBtn = this.queryElement<HTMLButtonElement>("#sync-btn");
+    syncBtn.innerHTML = renderSyncIconSvg();
+    syncBtn.dataset.mode = state.syncMode;
+    syncBtn.setAttribute(
+      "aria-label",
+      state.syncMode === "server"
+        ? "Synchronisé avec le serveur — actualiser"
+        : "Mémoire locale — synchroniser"
+    );
   }
 
   private updateUndoButton(canUndo: boolean): void {

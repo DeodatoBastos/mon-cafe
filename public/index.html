@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Comptoir Café</title>
+    <title>Mon Café</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#FAF6F0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Comptoir Café">
+    <meta name="apple-mobile-web-app-title" content="Mon Café">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="stylesheet" href="/styles.css">
@@ -19,23 +19,34 @@
     <div class="app-shell">
       <header class="app-header">
         <div class="header-top">
-          <div>
-            <h1>Comptoir Café</h1>
-            <p class="header-sub">
-              <span id="sync-status" class="sync-badge" data-mode="local">Mémoire locale</span>
-            </p>
+          <h1>Mon Café</h1>
+          <div class="header-actions">
+            <button
+              type="button"
+              id="sync-btn"
+              class="ghost-btn icon-square-btn"
+              data-mode="local"
+              aria-label="Mémoire locale — synchroniser"
+            >
+              <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 7a9 9 0 0 0-15.5-2.5"/>
+                <path d="M20 3v4h-4"/>
+                <path d="M4 17a9 9 0 0 0 15.5 2.5"/>
+                <path d="M4 21v-4h4"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              class="ghost-btn icon-square-btn"
+              aria-label="Passer au thème sombre"
+              aria-pressed="false"
+            >
+              <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+              </svg>
+            </button>
           </div>
-          <button
-            type="button"
-            id="theme-toggle-btn"
-            class="ghost-btn theme-toggle-btn"
-            aria-label="Passer au thème sombre"
-            aria-pressed="false"
-          >
-            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
-            </svg>
-          </button>
         </div>
 
         <section class="total-banner" aria-label="Total des boissons">
