@@ -234,12 +234,26 @@ button:focus-visible {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   padding-inline: 0.9rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.close-icon-btn {
+  inline-size: var(--target-size);
+  block-size: var(--target-size);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
 .action-btn {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   padding-inline: 0.85rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .action-danger {
