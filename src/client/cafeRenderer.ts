@@ -13,7 +13,6 @@ import { renderDrinkIconSvg, renderSyncIconSvg, renderThemeToggleIconSvg } from 
 
 export interface CafeDomHooks {
   onDelta(slug: DrinkSlug, delta: number): void;
-  onUndo(): void;
   onRequestReset(): void;
   onConfirmReset(): void;
   onToggleTheme(): void;
@@ -42,7 +41,6 @@ export class CafeDomRenderer {
     this.applyTheme(state.themeId);
     this.updateCountsDisplay(state);
     this.updateSyncBadge(state);
-    this.updateUndoButton(state.canUndo);
     if (announcement) {
       this.announce(announcement);
     }
@@ -122,9 +120,6 @@ export class CafeDomRenderer {
     this.queryElement("#theme-toggle-btn").addEventListener("click", () =>
       this.hooks.onToggleTheme()
     );
-    this.queryElement("#undo-btn").addEventListener("click", () =>
-      this.hooks.onUndo()
-    );
     this.queryElement("#reset-btn").addEventListener("click", () =>
       this.hooks.onRequestReset()
     );
@@ -187,11 +182,6 @@ export class CafeDomRenderer {
         ? "Synchronisé avec le serveur — actualiser"
         : "Mémoire locale — synchroniser"
     );
-  }
-
-  private updateUndoButton(canUndo: boolean): void {
-    const undoBtn = this.queryElement<HTMLButtonElement>("#undo-btn");
-    undoBtn.disabled = !canUndo;
   }
 
   private announce(message: string): void {

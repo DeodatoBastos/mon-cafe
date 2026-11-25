@@ -17,16 +17,16 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.match(html, /id="theme-toggle-btn"/);
   assert.doesNotMatch(html, /Comptoir Café/);
   assert.doesNotMatch(html, /id="sync-status"/);
+  assert.doesNotMatch(html, /id="undo-btn"/);
   assert.doesNotMatch(html, /id="design-dialog"/);
   assert.match(html, /Tous les compteurs passeront à 0\./);
   assert.doesNotMatch(html, /de boissons passeront/);
 });
 
-test("styles.css centers total-copy and keeps total-banner on a single row", () => {
+test("styles.css aligns total-copy with balanced spacing and single-row banner", () => {
   const cssPath = resolve(process.cwd(), "public/styles.css");
   const css = readFileSync(cssPath, "utf8");
 
-  assert.match(css, /\.total-copy\s*\{[^}]*flex:\s*1 1 auto;[^}]*align-items:\s*center;/);
-  assert.match(css, /\.total-value\s*\{[^}]*justify-content:\s*center;/);
+  assert.match(css, /\.total-copy\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.9rem;/);
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
 });

@@ -34,11 +34,6 @@ async function bootstrapCafeApp(): Promise<void> {
         renderer.renderState(nextState, `${label} : ${count}. Total : ${nextState.snapshot.total}.`);
       });
     },
-    onUndo: () => {
-      void controller.undoLast().then((nextState) => {
-        renderer.renderState(nextState, `Action annulée. Total : ${nextState.snapshot.total}.`);
-      });
-    },
     onRequestReset: () => renderer.openResetDialog(),
     onConfirmReset: () => {
       void controller.resetAll().then((nextState) => {

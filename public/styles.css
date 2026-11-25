@@ -141,10 +141,9 @@ h1 {
 }
 
 .total-copy {
-  flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.9rem;
   min-inline-size: 0;
 }
 
@@ -160,15 +159,12 @@ h1 {
 }
 
 .total-value {
-  flex: 1 1 auto;
   font-size: 1.55rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
 }
 
 .total-actions {
