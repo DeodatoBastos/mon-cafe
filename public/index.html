@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr" data-theme="bistrot">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Comptoir Café</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#FAF6F0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Comptoir Café">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/js/client/cafeApp.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-top">
+          <div>
+            <h1>Comptoir Café</h1>
+            <p class="header-sub">
+              <span id="sync-status" class="sync-badge" data-mode="local">Mémoire locale</span>
+              <span class="dot-sep" aria-hidden="true">/</span>
+              <span id="active-theme-name">Bistrot Parisien</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            id="open-design-btn"
+            class="ghost-btn"
+            aria-haspopup="dialog"
+          >
+            Design
+          </button>
+        </div>
+
+        <section class="total-banner" aria-label="Total des boissons">
+          <div class="total-copy">
+            <span class="total-label">Total servi</span>
+            <span id="total-count" class="total-value">0</span>
+          </div>
+          <div class="total-actions">
+            <button type="button" id="undo-btn" class="action-btn" disabled>
+              Annuler
+            </button>
+            <button type="button" id="reset-btn" class="action-btn action-danger">
+              Zéro
+            </button>
+          </div>
+        </section>
+      </header>
+
+      <main>
+        <ul id="drink-list" class="drink-list" aria-label="Liste des boissons"></ul>
+      </main>
+
+      <p id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+    </div>
+
+    <dialog id="design-dialog" class="modal-sheet" aria-labelledby="design-dialog-title">
+      <div class="dialog-head">
+        <h2 id="design-dialog-title">Choisir un design</h2>
+        <button type="button" id="close-design-btn" class="ghost-btn">Fermer</button>
+      </div>
+      <p class="dialog-intro">
+        Appuyez sur un style pour l'appliquer immédiatement.
+      </p>
+      <div id="design-options" class="design-grid"></div>
+    </dialog>
+
+    <dialog id="reset-dialog" class="modal-sheet" aria-labelledby="reset-dialog-title">
+      <div class="dialog-head">
+        <h2 id="reset-dialog-title">Remettre à zéro ?</h2>
+      </div>
+      <p class="dialog-intro">
+        Tous les compteurs de boissons passeront à 0.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-reset-btn" class="ghost-btn">Annuler</button>
+        <button type="button" id="confirm-reset-btn" class="action-btn action-danger">
+          Confirmer
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>
