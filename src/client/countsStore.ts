@@ -11,11 +11,19 @@ import {
   type DrinkSnapshot,
   type DrinkSlug
 } from "../shared/drinkCatalog.js";
+import {
+  enqueueMutation,
+  parsePendingQueue,
+  type PendingMutation
+} from "./pendingQueue.js";
 
 const COUNTS_STORAGE_KEY = "comptoir-cafe:snapshot:v1";
 const THEME_STORAGE_KEY = "comptoir-cafe:theme:v1";
+const QUEUE_STORAGE_KEY = "mon-cafe:queue:v1";
+const REQUEST_TIMEOUT_MS = 3500;
 
 export type SyncMode = "server" | "local";
+export type StateChangeListener = (state: CafeViewState) => void;
 
 export interface StorageGateway {
   readItem(key: string): string | null;
@@ -38,6 +46,7 @@ export interface CafeViewState {
   readonly themeId: DesignThemeId;
   readonly syncMode: SyncMode;
   readonly canUndo: boolean;
+  readonly pendingCount: number;
 }
 
 /**
@@ -63,17 +72,17 @@ export class BrowserStorageGateway implements StorageGateway {
 }
 
 /**
- * Calls the local Node/Tailscale API for shared count persistence.
+ * Calls the local Node/Tailscale API with a short timeout so offline fails fast.
  * Example: `const remote = new HttpCountsGateway();`
  */
 export class HttpCountsGateway implements RemoteCountsGateway {
   async fetchSnapshot(): Promise<DrinkSnapshot> {
-    const response = await fetch("/api/counts", { cache: "no-store" });
+    const response = await fetchWithTimeout("/api/counts", { cache: "no-store" });
     return parseJsonSnapshot(response);
   }
 
   async postDelta(slug: DrinkSlug, delta: number): Promise<DrinkSnapshot> {
-    const response = await fetch("/api/counts/delta", {
+    const response = await fetchWithTimeout("/api/counts/delta", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug, delta })
@@ -82,8 +91,18 @@ export class HttpCountsGateway implements RemoteCountsGateway {
   }
 
   async postReset(): Promise<DrinkSnapshot> {
-    const response = await fetch("/api/counts/reset", { method: "POST" });
+    const response = await fetchWithTimeout("/api/counts/reset", { method: "POST" });
     return parseJsonSnapshot(response);
+  }
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -101,22 +120,31 @@ async function parseJsonSnapshot(response: Response): Promise<DrinkSnapshot> {
 }
 
 /**
- * Coordinates optimistic drink counts, undo stack, theme state, and server sync.
+ * Coordinates instant optimistic counts, persistent offline queue, and serialized server sync.
  * Example: `const controller = new CafeCountsController(storage, remote);`
  */
 export class CafeCountsController {
   private readonly storage: StorageGateway;
   private readonly remote: RemoteCountsGateway;
+  private readonly onStateChange: StateChangeListener | undefined;
   private snapshot: DrinkSnapshot;
   private themeId: DesignThemeId;
   private syncMode: SyncMode = "local";
+  private pendingOps: PendingMutation[];
   private readonly undoStack: UndoRecord[] = [];
+  private activeFlush: Promise<CafeViewState> | null = null;
 
-  constructor(storage: StorageGateway, remote: RemoteCountsGateway) {
+  constructor(
+    storage: StorageGateway,
+    remote: RemoteCountsGateway,
+    onStateChange?: StateChangeListener
+  ) {
     this.storage = storage;
     this.remote = remote;
+    this.onStateChange = onStateChange;
     this.snapshot = this.loadLocalSnapshot();
     this.themeId = this.loadSavedTheme();
+    this.pendingOps = parsePendingQueue(this.storage.readItem(QUEUE_STORAGE_KEY));
   }
 
   readState(): CafeViewState {
@@ -124,23 +152,16 @@ export class CafeCountsController {
       snapshot: this.snapshot,
       themeId: this.themeId,
       syncMode: this.syncMode,
-      canUndo: this.undoStack.length > 0
+      canUndo: this.undoStack.length > 0,
+      pendingCount: this.pendingOps.length
     };
   }
 
-  async syncFromServer(): Promise<CafeViewState> {
-    try {
-      const serverSnapshot = await this.remote.fetchSnapshot();
-      this.snapshot = serverSnapshot;
-      this.syncMode = "server";
-      this.saveLocalSnapshot(serverSnapshot);
-    } catch {
-      this.syncMode = "local";
-    }
-    return this.readState();
-  }
-
-  async changeDrink(slug: DrinkSlug, delta: number): Promise<CafeViewState> {
+  /**
+   * Apply a delta immediately in memory/localStorage and flush to server in background.
+   * Example: `const state = controller.queueDrinkDelta("cafe-simple", 1);`
+   */
+  queueDrinkDelta(slug: DrinkSlug, delta: number): CafeViewState {
     const previousValue = this.snapshot.counts[slug];
     const nextCounts = applyDrinkDelta(this.snapshot.counts, slug, delta);
     const actualDelta = nextCounts[slug] - previousValue;
@@ -149,7 +170,26 @@ export class CafeCountsController {
     }
     this.undoStack.push({ slug, appliedDelta: actualDelta });
     this.updateLocalSnapshot(nextCounts);
-    return this.pushDeltaToServer(slug, actualDelta);
+    this.recordPendingMutation({ kind: "delta", slug, delta: actualDelta });
+    void this.flushPendingSync();
+    return this.readState();
+  }
+
+  /**
+   * Reset all counts immediately in memory/localStorage and flush to server in background.
+   * Example: `const state = controller.queueResetAll();`
+   */
+  queueResetAll(): CafeViewState {
+    this.undoStack.length = 0;
+    this.updateLocalSnapshot(createEmptyDrinkCounts());
+    this.recordPendingMutation({ kind: "reset" });
+    void this.flushPendingSync();
+    return this.readState();
+  }
+
+  async changeDrink(slug: DrinkSlug, delta: number): Promise<CafeViewState> {
+    this.queueDrinkDelta(slug, delta);
+    return this.flushPendingSync();
   }
 
   async undoLast(): Promise<CafeViewState> {
@@ -163,21 +203,45 @@ export class CafeCountsController {
       -last.appliedDelta
     );
     this.updateLocalSnapshot(nextCounts);
-    return this.pushDeltaToServer(last.slug, -last.appliedDelta);
+    this.recordPendingMutation({
+      kind: "delta",
+      slug: last.slug,
+      delta: -last.appliedDelta
+    });
+    return this.flushPendingSync();
   }
 
   async resetAll(): Promise<CafeViewState> {
-    this.undoStack.length = 0;
-    this.updateLocalSnapshot(createEmptyDrinkCounts());
+    this.queueResetAll();
+    return this.flushPendingSync();
+  }
+
+  async syncFromServer(): Promise<CafeViewState> {
+    await this.flushPendingSync();
+    if (this.pendingOps.length > 0) {
+      return this.readState();
+    }
     try {
-      const serverSnapshot = await this.remote.postReset();
-      this.snapshot = serverSnapshot;
+      const serverSnapshot = await this.remote.fetchSnapshot();
+      if (this.pendingOps.length === 0) {
+        this.snapshot = serverSnapshot;
+        this.saveLocalSnapshot(serverSnapshot);
+      }
       this.syncMode = "server";
-      this.saveLocalSnapshot(serverSnapshot);
     } catch {
       this.syncMode = "local";
     }
-    return this.readState();
+    return this.emitState();
+  }
+
+  flushPendingSync(): Promise<CafeViewState> {
+    if (this.activeFlush !== null) {
+      return this.activeFlush;
+    }
+    this.activeFlush = this.drainPendingQueue().finally(() => {
+      this.activeFlush = null;
+    });
+    return this.activeFlush;
   }
 
   selectTheme(themeId: DesignThemeId): CafeViewState {
@@ -186,19 +250,53 @@ export class CafeCountsController {
     return this.readState();
   }
 
-  private async pushDeltaToServer(
-    slug: DrinkSlug,
-    delta: number
-  ): Promise<CafeViewState> {
-    try {
-      const serverSnapshot = await this.remote.postDelta(slug, delta);
-      this.snapshot = serverSnapshot;
-      this.syncMode = "server";
-      this.saveLocalSnapshot(serverSnapshot);
-    } catch {
-      this.syncMode = "local";
+  private async drainPendingQueue(): Promise<CafeViewState> {
+    let lastServerSnapshot: DrinkSnapshot | null = null;
+    while (this.pendingOps.length > 0) {
+      const nextOp = this.pendingOps[0];
+      if (!nextOp) {
+        break;
+      }
+      // Remove head before awaiting so rapid taps during flight queue cleanly behind it.
+      this.pendingOps = this.pendingOps.slice(1);
+      this.savePendingQueue();
+      try {
+        lastServerSnapshot = await this.sendMutation(nextOp);
+        this.syncMode = "server";
+      } catch {
+        this.pendingOps = [nextOp, ...this.pendingOps];
+        this.savePendingQueue();
+        this.syncMode = "local";
+        return this.emitState();
+      }
     }
-    return this.readState();
+    if (lastServerSnapshot !== null && this.pendingOps.length === 0) {
+      this.snapshot = lastServerSnapshot;
+      this.saveLocalSnapshot(lastServerSnapshot);
+    }
+    return this.emitState();
+  }
+
+  private sendMutation(mutation: PendingMutation): Promise<DrinkSnapshot> {
+    if (mutation.kind === "reset") {
+      return this.remote.postReset();
+    }
+    return this.remote.postDelta(mutation.slug, mutation.delta);
+  }
+
+  private recordPendingMutation(mutation: PendingMutation): void {
+    this.pendingOps = enqueueMutation(this.pendingOps, mutation);
+    this.savePendingQueue();
+  }
+
+  private savePendingQueue(): void {
+    this.storage.writeItem(QUEUE_STORAGE_KEY, JSON.stringify(this.pendingOps));
+  }
+
+  private emitState(): CafeViewState {
+    const current = this.readState();
+    this.onStateChange?.(current);
+    return current;
   }
 
   private updateLocalSnapshot(counts: DrinkSnapshot["counts"]): void {

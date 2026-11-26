@@ -4,7 +4,8 @@ import { CafeDomRenderer } from "./cafeRenderer.js";
 import {
   BrowserStorageGateway,
   CafeCountsController,
-  HttpCountsGateway
+  HttpCountsGateway,
+  type CafeViewState
 } from "./countsStore.js";
 
 function findDrinkLabel(slug: DrinkSlug): string {
@@ -21,31 +22,47 @@ function registerServiceWorker(): void {
   });
 }
 
+function bindReconnectSync(controller: CafeCountsController): void {
+  window.addEventListener("online", () => {
+    void controller.syncFromServer();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void controller.syncFromServer();
+    }
+  });
+}
+
 async function bootstrapCafeApp(): Promise<void> {
+  let renderer: CafeDomRenderer | null = null;
   const controller = new CafeCountsController(
     new BrowserStorageGateway(),
-    new HttpCountsGateway()
+    new HttpCountsGateway(),
+    (nextState: CafeViewState) => {
+      renderer?.renderState(nextState);
+    }
   );
-  const renderer = new CafeDomRenderer(document, {
+  renderer = new CafeDomRenderer(document, {
     onDelta: (slug: DrinkSlug, delta: number) => {
-      void controller.changeDrink(slug, delta).then((nextState) => {
-        const label = findDrinkLabel(slug);
-        const count = nextState.snapshot.counts[slug];
-        renderer.renderState(nextState, `${label} : ${count}. Total : ${nextState.snapshot.total}.`);
-      });
+      const nextState = controller.queueDrinkDelta(slug, delta);
+      const label = findDrinkLabel(slug);
+      const count = nextState.snapshot.counts[slug];
+      renderer?.renderState(
+        nextState,
+        `${label} : ${count}. Total : ${nextState.snapshot.total}.`
+      );
     },
-    onRequestReset: () => renderer.openResetDialog(),
+    onRequestReset: () => renderer?.openResetDialog(),
     onConfirmReset: () => {
-      void controller.resetAll().then((nextState) => {
-        renderer.renderState(nextState, "Tous les compteurs ont été remis à zéro.");
-      });
+      const nextState = controller.queueResetAll();
+      renderer?.renderState(nextState, "Tous les compteurs ont été remis à zéro.");
     },
     onToggleTheme: () => {
       const currentTheme = controller.readState().themeId;
       const nextTheme = toggleDesignTheme(currentTheme);
       const nextState = controller.selectTheme(nextTheme);
       const themeName = findDesignTheme(nextTheme).name;
-      renderer.renderState(nextState, `Thème : ${themeName}.`);
+      renderer?.renderState(nextState, `Thème : ${themeName}.`);
     },
     onSync: () => {
       void controller.syncFromServer().then((nextState) => {
@@ -53,7 +70,7 @@ async function bootstrapCafeApp(): Promise<void> {
           nextState.syncMode === "server"
             ? "Compteurs synchronisés."
             : "Serveur inaccessible, mémoire locale active.";
-        renderer.renderState(nextState, message);
+        renderer?.renderState(nextState, message);
       });
     }
   });
@@ -61,8 +78,8 @@ async function bootstrapCafeApp(): Promise<void> {
   renderer.mount();
   renderer.renderState(controller.readState());
   registerServiceWorker();
-  const syncedState = await controller.syncFromServer();
-  renderer.renderState(syncedState);
+  bindReconnectSync(controller);
+  await controller.syncFromServer();
 }
 
 void bootstrapCafeApp();

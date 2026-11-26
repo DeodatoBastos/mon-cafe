@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   CafeCountsController,
+  type CafeViewState,
   type RemoteCountsGateway,
   type StorageGateway
 } from "../src/client/countsStore.js";
@@ -28,6 +29,7 @@ class FakeStorageGateway implements StorageGateway {
 class FakeRemoteCountsGateway implements RemoteCountsGateway {
   public snapshot: DrinkSnapshot = buildDrinkSnapshot(createEmptyDrinkCounts());
   public shouldFail = false;
+  public deltaCalls: Array<{ slug: DrinkSlug; delta: number }> = [];
 
   async fetchSnapshot(): Promise<DrinkSnapshot> {
     if (this.shouldFail) {
@@ -40,6 +42,7 @@ class FakeRemoteCountsGateway implements RemoteCountsGateway {
     if (this.shouldFail) {
       throw new Error("Offline");
     }
+    this.deltaCalls.push({ slug, delta });
     const nextCounts = applyDrinkDelta(this.snapshot.counts, slug, delta);
     this.snapshot = buildDrinkSnapshot(nextCounts);
     return this.snapshot;
@@ -51,6 +54,38 @@ class FakeRemoteCountsGateway implements RemoteCountsGateway {
     }
     this.snapshot = buildDrinkSnapshot(createEmptyDrinkCounts());
     return this.snapshot;
+  }
+}
+
+class DelayedRemoteCountsGateway implements RemoteCountsGateway {
+  public snapshot: DrinkSnapshot = buildDrinkSnapshot(createEmptyDrinkCounts());
+  public deltaCalls: Array<{ slug: DrinkSlug; delta: number }> = [];
+  private resolvers: Array<() => void> = [];
+
+  async fetchSnapshot(): Promise<DrinkSnapshot> {
+    return this.snapshot;
+  }
+
+  async postDelta(slug: DrinkSlug, delta: number): Promise<DrinkSnapshot> {
+    this.deltaCalls.push({ slug, delta });
+    await new Promise<void>((resolve) => {
+      this.resolvers.push(resolve);
+    });
+    const nextCounts = applyDrinkDelta(this.snapshot.counts, slug, delta);
+    this.snapshot = buildDrinkSnapshot(nextCounts);
+    return this.snapshot;
+  }
+
+  async postReset(): Promise<DrinkSnapshot> {
+    this.snapshot = buildDrinkSnapshot(createEmptyDrinkCounts());
+    return this.snapshot;
+  }
+
+  resolveNext(): void {
+    const next = this.resolvers.shift();
+    if (next) {
+      next();
+    }
   }
 }
 
@@ -74,23 +109,64 @@ test("CafeCountsController syncs with server, supports undo, and resets", async 
   assert.equal(state.canUndo, false);
 });
 
-test("CafeCountsController falls back to localStorage when offline and persists theme", async () => {
+test("CafeCountsController applies rapid taps synchronously and coalesces in-flight deltas", async () => {
+  const storage = new FakeStorageGateway();
+  const remote = new DelayedRemoteCountsGateway();
+  const observedTotals: number[] = [];
+  const controller = new CafeCountsController(
+    storage,
+    remote,
+    (state: CafeViewState) => observedTotals.push(state.snapshot.total)
+  );
+
+  // Five rapid taps happen synchronously before any network response arrives.
+  assert.equal(controller.queueDrinkDelta("cafe-simple", 1).snapshot.counts["cafe-simple"], 1);
+  assert.equal(controller.queueDrinkDelta("cafe-simple", 1).snapshot.counts["cafe-simple"], 2);
+  assert.equal(controller.queueDrinkDelta("cafe-simple", 1).snapshot.counts["cafe-simple"], 3);
+  assert.equal(controller.queueDrinkDelta("cafe-simple", 1).snapshot.counts["cafe-simple"], 4);
+  assert.equal(controller.queueDrinkDelta("cafe-simple", 1).snapshot.counts["cafe-simple"], 5);
+
+  // First tap is in flight (+1); remaining four taps are coalesced into one +4 batch.
+  assert.equal(remote.deltaCalls.length, 1);
+  remote.resolveNext();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(controller.readState().snapshot.counts["cafe-simple"], 5);
+
+  remote.resolveNext();
+  const finalState = await controller.flushPendingSync();
+  assert.equal(finalState.snapshot.counts["cafe-simple"], 5);
+  assert.equal(finalState.syncMode, "server");
+  assert.deepEqual(remote.deltaCalls, [
+    { slug: "cafe-simple", delta: 1 },
+    { slug: "cafe-simple", delta: 4 }
+  ]);
+  assert.equal(observedTotals.includes(1), false);
+});
+
+test("CafeCountsController persists offline taps and replays them when reconnected", async () => {
   const storage = new FakeStorageGateway();
   const remote = new FakeRemoteCountsGateway();
   remote.shouldFail = true;
 
   const controller = new CafeCountsController(storage, remote);
-  const synced = await controller.syncFromServer();
-  assert.equal(synced.syncMode, "local");
-
+  await controller.syncFromServer();
   const updated = await controller.changeDrink("allonge", 1);
   assert.equal(updated.syncMode, "local");
   assert.equal(updated.snapshot.counts.allonge, 1);
+  assert.equal(updated.pendingCount, 1);
 
   const themed = controller.selectTheme("noir");
   assert.equal(themed.themeId, "noir");
 
+  // Reloading offline preserves both counts and queued mutations; reconnecting replays them.
+  remote.shouldFail = false;
   const reloaded = new CafeCountsController(storage, remote);
   assert.equal(reloaded.readState().snapshot.counts.allonge, 1);
   assert.equal(reloaded.readState().themeId, "noir");
+
+  const synced = await reloaded.syncFromServer();
+  assert.equal(synced.syncMode, "server");
+  assert.equal(synced.snapshot.counts.allonge, 1);
+  assert.equal(synced.pendingCount, 0);
+  assert.equal(remote.snapshot.counts.allonge, 1);
 });

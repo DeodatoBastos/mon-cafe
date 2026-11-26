@@ -71,6 +71,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.4;
   overflow-wrap: break-word;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 

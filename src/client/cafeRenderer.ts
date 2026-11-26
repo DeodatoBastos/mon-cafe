@@ -26,6 +26,8 @@ export interface CafeDomHooks {
 export class CafeDomRenderer {
   private readonly doc: Document;
   private readonly hooks: CafeDomHooks;
+  private renderedThemeId: DesignThemeId | null = null;
+  private renderedSyncMode: CafeViewState["syncMode"] | null = null;
 
   constructor(doc: Document, hooks: CafeDomHooks) {
     this.doc = doc;
@@ -133,6 +135,10 @@ export class CafeDomRenderer {
   }
 
   private applyTheme(themeId: DesignThemeId): void {
+    if (this.renderedThemeId === themeId) {
+      return;
+    }
+    this.renderedThemeId = themeId;
     const meta = findDesignTheme(themeId);
     this.doc.documentElement.dataset.theme = themeId;
     const themeMeta = this.doc.querySelector('meta[name="theme-color"]');
@@ -173,6 +179,10 @@ export class CafeDomRenderer {
   }
 
   private updateSyncBadge(state: CafeViewState): void {
+    if (this.renderedSyncMode === state.syncMode) {
+      return;
+    }
+    this.renderedSyncMode = state.syncMode;
     const syncBtn = this.queryElement<HTMLButtonElement>("#sync-btn");
     syncBtn.innerHTML = renderSyncIconSvg();
     syncBtn.dataset.mode = state.syncMode;

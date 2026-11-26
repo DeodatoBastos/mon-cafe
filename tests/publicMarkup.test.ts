@@ -31,3 +31,15 @@ test("styles.css aligns total-copy with balanced spacing and single-row banner",
   assert.match(css, /\.total-copy\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.9rem;/);
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
 });
+
+test("sw.js precaches all app shell assets and excludes /api/ requests", () => {
+  const swPath = resolve(process.cwd(), "public/sw.js");
+  const sw = readFileSync(swPath, "utf8");
+
+  assert.match(sw, /cache\.addAll\(APP_SHELL_ASSETS\)/);
+  assert.match(sw, /"\/index\.html"/);
+  assert.match(sw, /"\/styles\.css"/);
+  assert.match(sw, /"\/js\/client\/cafeApp\.js"/);
+  assert.match(sw, /"\/js\/client\/pendingQueue\.js"/);
+  assert.match(sw, /pathname\.startsWith\("\/api\/"\)/);
+});
