@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=/home/deodato/projects/cafe
-Environment=HOST=0.0.0.0
+Environment=HOST=127.0.0.1
 Environment=PORT=3456
 ExecStart=/home/deodato/.nvm/versions/node/v24.15.0/bin/node /home/deodato/projects/cafe/dist/src/server/main.js
 Restart=on-failure

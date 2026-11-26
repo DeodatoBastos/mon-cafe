@@ -1,5 +1,5 @@
 export const DEFAULT_PORT = 3456;
-export const DEFAULT_HOST = "0.0.0.0";
+export const DEFAULT_HOST = "127.0.0.1";
 
 export interface ServerConfig {
   readonly host: string;

@@ -27,9 +27,10 @@ test("parsePort defaults to 3456 and validates port bounds", () => {
 test("resolveServerConfig prefers --port flag over PORT env var", () => {
   const defaults = resolveServerConfig([], undefined, undefined);
   assert.deepEqual(defaults, { host: DEFAULT_HOST, port: 3456 });
+  assert.equal(DEFAULT_HOST, "127.0.0.1");
 
-  const fromEnv = resolveServerConfig([], "127.0.0.1", "4100");
-  assert.deepEqual(fromEnv, { host: "127.0.0.1", port: 4100 });
+  const fromEnv = resolveServerConfig([], "0.0.0.0", "4100");
+  assert.deepEqual(fromEnv, { host: "0.0.0.0", port: 4100 });
 
   const fromFlag = resolveServerConfig(["--port", "4200"], undefined, "4100");
   assert.deepEqual(fromFlag, { host: DEFAULT_HOST, port: 4200 });
