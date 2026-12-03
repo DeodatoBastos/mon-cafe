@@ -1,20 +1,20 @@
-const CACHE_NAME = "mon-cafe-v3";
+const CACHE_NAME = "mon-cafe-v4";
 
 const APP_SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/styles.css",
-  "/manifest.json",
-  "/icon.svg",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/js/client/cafeApp.js",
-  "/js/client/cafeRenderer.js",
-  "/js/client/countsStore.js",
-  "/js/client/iconSvg.js",
-  "/js/client/pendingQueue.js",
-  "/js/shared/designThemes.js",
-  "/js/shared/drinkCatalog.js"
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./manifest.json",
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./js/client/cafeApp.js",
+  "./js/client/cafeRenderer.js",
+  "./js/client/countsStore.js",
+  "./js/client/iconSvg.js",
+  "./js/client/pendingQueue.js",
+  "./js/shared/designThemes.js",
+  "./js/shared/drinkCatalog.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -61,7 +61,7 @@ async function respondWithCacheFirst(request) {
     return networkResponse;
   }
   if (request.mode === "navigate") {
-    const fallback = await cache.match("/index.html");
+    const fallback = await cache.match("./index.html");
     if (fallback) {
       return fallback;
     }
@@ -74,7 +74,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
+  if (url.origin !== self.location.origin || url.pathname.includes("/api/")) {
     return;
   }
   event.respondWith(respondWithCacheFirst(event.request));

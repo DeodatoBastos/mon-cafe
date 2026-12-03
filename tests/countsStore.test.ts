@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  BackendUnavailableError,
   CafeCountsController,
   type CafeViewState,
   type RemoteCountsGateway,
@@ -169,4 +170,42 @@ test("CafeCountsController persists offline taps and replays them when reconnect
   assert.equal(synced.snapshot.counts.allonge, 1);
   assert.equal(synced.pendingCount, 0);
   assert.equal(remote.snapshot.counts.allonge, 1);
+});
+
+class StaticHostRemoteGateway implements RemoteCountsGateway {
+  public callCount = 0;
+
+  async fetchSnapshot(): Promise<DrinkSnapshot> {
+    this.callCount += 1;
+    throw new BackendUnavailableError("Static host 404");
+  }
+
+  async postDelta(): Promise<DrinkSnapshot> {
+    this.callCount += 1;
+    throw new BackendUnavailableError("Static host 404");
+  }
+
+  async postReset(): Promise<DrinkSnapshot> {
+    this.callCount += 1;
+    throw new BackendUnavailableError("Static host 404");
+  }
+}
+
+test("CafeCountsController switches to static mode on 404 backend and stops API calls", async () => {
+  const storage = new FakeStorageGateway();
+  const remote = new StaticHostRemoteGateway();
+  const controller = new CafeCountsController(storage, remote);
+
+  const synced = await controller.syncFromServer();
+  assert.equal(synced.syncMode, "static");
+  assert.equal(remote.callCount, 1);
+
+  const afterTap = controller.queueDrinkDelta("the", 1);
+  assert.equal(afterTap.snapshot.counts.the, 1);
+  assert.equal(afterTap.pendingCount, 0);
+  assert.equal(remote.callCount, 1);
+
+  const afterReset = controller.queueResetAll();
+  assert.equal(afterReset.snapshot.total, 0);
+  assert.equal(remote.callCount, 1);
 });

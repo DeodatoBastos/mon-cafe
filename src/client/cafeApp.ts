@@ -17,7 +17,7 @@ function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator)) {
     return;
   }
-  navigator.serviceWorker.register("/sw.js").catch(() => {
+  navigator.serviceWorker.register("./sw.js").catch(() => {
     // Ignore registration issues on insecure local preview origins.
   });
 }

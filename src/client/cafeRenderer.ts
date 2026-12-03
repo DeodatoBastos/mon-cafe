@@ -184,6 +184,11 @@ export class CafeDomRenderer {
     }
     this.renderedSyncMode = state.syncMode;
     const syncBtn = this.queryElement<HTMLButtonElement>("#sync-btn");
+    if (state.syncMode === "static") {
+      syncBtn.hidden = true;
+      return;
+    }
+    syncBtn.hidden = false;
     syncBtn.innerHTML = renderSyncIconSvg();
     syncBtn.dataset.mode = state.syncMode;
     syncBtn.setAttribute(

@@ -22,8 +22,19 @@ const THEME_STORAGE_KEY = "comptoir-cafe:theme:v1";
 const QUEUE_STORAGE_KEY = "mon-cafe:queue:v1";
 const REQUEST_TIMEOUT_MS = 3500;
 
-export type SyncMode = "server" | "local";
+export type SyncMode = "server" | "local" | "static";
 export type StateChangeListener = (state: CafeViewState) => void;
+
+/**
+ * Thrown when the host has no /api backend (e.g., GitHub Pages or Cloudflare Pages).
+ * Example: `throw new BackendUnavailableError("Static host returned 404");`
+ */
+export class BackendUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BackendUnavailableError";
+  }
+}
 
 export interface StorageGateway {
   readItem(key: string): string | null;
@@ -107,8 +118,17 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
 }
 
 async function parseJsonSnapshot(response: Response): Promise<DrinkSnapshot> {
+  if (response.status === 404 || response.status === 405) {
+    throw new BackendUnavailableError(`Static host (${response.status}) at ${response.url}`);
+  }
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} from ${response.url}`);
+  }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    throw new BackendUnavailableError(
+      `Expected JSON from ${response.url}, received "${contentType}"`
+    );
   }
   const payload = (await response.json()) as { counts?: unknown; updatedAt?: unknown };
   const counts = sanitizeDrinkCounts(payload.counts);
@@ -170,6 +190,9 @@ export class CafeCountsController {
     }
     this.undoStack.push({ slug, appliedDelta: actualDelta });
     this.updateLocalSnapshot(nextCounts);
+    if (this.syncMode === "static") {
+      return this.readState();
+    }
     this.recordPendingMutation({ kind: "delta", slug, delta: actualDelta });
     void this.flushPendingSync();
     return this.readState();
@@ -182,6 +205,9 @@ export class CafeCountsController {
   queueResetAll(): CafeViewState {
     this.undoStack.length = 0;
     this.updateLocalSnapshot(createEmptyDrinkCounts());
+    if (this.syncMode === "static") {
+      return this.readState();
+    }
     this.recordPendingMutation({ kind: "reset" });
     void this.flushPendingSync();
     return this.readState();
@@ -217,9 +243,12 @@ export class CafeCountsController {
   }
 
   async syncFromServer(): Promise<CafeViewState> {
-    await this.flushPendingSync();
-    if (this.pendingOps.length > 0) {
+    if (this.syncMode === "static") {
       return this.readState();
+    }
+    const afterFlush = await this.flushPendingSync();
+    if (afterFlush.pendingCount > 0 || afterFlush.syncMode === "static") {
+      return afterFlush;
     }
     try {
       const serverSnapshot = await this.remote.fetchSnapshot();
@@ -228,13 +257,16 @@ export class CafeCountsController {
         this.saveLocalSnapshot(serverSnapshot);
       }
       this.syncMode = "server";
-    } catch {
-      this.syncMode = "local";
+    } catch (error: unknown) {
+      this.handleRemoteFailure(error);
     }
     return this.emitState();
   }
 
   flushPendingSync(): Promise<CafeViewState> {
+    if (this.syncMode === "static") {
+      return Promise.resolve(this.readState());
+    }
     if (this.activeFlush !== null) {
       return this.activeFlush;
     }
@@ -263,7 +295,11 @@ export class CafeCountsController {
       try {
         lastServerSnapshot = await this.sendMutation(nextOp);
         this.syncMode = "server";
-      } catch {
+      } catch (error: unknown) {
+        if (error instanceof BackendUnavailableError) {
+          this.enterStaticMode();
+          return this.emitState();
+        }
         this.pendingOps = [nextOp, ...this.pendingOps];
         this.savePendingQueue();
         this.syncMode = "local";
@@ -275,6 +311,20 @@ export class CafeCountsController {
       this.saveLocalSnapshot(lastServerSnapshot);
     }
     return this.emitState();
+  }
+
+  private handleRemoteFailure(error: unknown): void {
+    if (error instanceof BackendUnavailableError) {
+      this.enterStaticMode();
+      return;
+    }
+    this.syncMode = "local";
+  }
+
+  private enterStaticMode(): void {
+    this.syncMode = "static";
+    this.pendingOps = [];
+    this.savePendingQueue();
   }
 
   private sendMutation(mutation: PendingMutation): Promise<DrinkSnapshot> {

@@ -213,6 +213,10 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .icon-square-btn {
   inline-size: var(--target-size);
   block-size: var(--target-size);

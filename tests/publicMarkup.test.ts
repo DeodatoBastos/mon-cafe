@@ -13,7 +13,8 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.equal(DEFAULT_DESIGN_THEME, "bistrot");
   assert.match(html, /<title>Mon Café<\/title>/);
   assert.match(html, /<h1>Mon Café<\/h1>/);
-  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/icon\.svg">/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\.\/icon\.svg">/);
+  assert.match(html, /<link rel="manifest" href="\.\/manifest\.json">/);
   assert.match(html, /id="sync-btn"/);
   assert.match(html, /id="theme-toggle-btn"/);
   assert.doesNotMatch(html, /Comptoir Café/);
@@ -32,14 +33,14 @@ test("styles.css aligns total-copy with balanced spacing and single-row banner",
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
 });
 
-test("sw.js precaches all app shell assets and excludes /api/ requests", () => {
+test("sw.js precaches all app shell assets with relative paths and excludes /api/", () => {
   const swPath = resolve(process.cwd(), "public/sw.js");
   const sw = readFileSync(swPath, "utf8");
 
   assert.match(sw, /cache\.addAll\(APP_SHELL_ASSETS\)/);
-  assert.match(sw, /"\/index\.html"/);
-  assert.match(sw, /"\/styles\.css"/);
-  assert.match(sw, /"\/js\/client\/cafeApp\.js"/);
-  assert.match(sw, /"\/js\/client\/pendingQueue\.js"/);
-  assert.match(sw, /pathname\.startsWith\("\/api\/"\)/);
+  assert.match(sw, /"\.\/index\.html"/);
+  assert.match(sw, /"\.\/styles\.css"/);
+  assert.match(sw, /"\.\/js\/client\/cafeApp\.js"/);
+  assert.match(sw, /"\.\/js\/client\/pendingQueue\.js"/);
+  assert.match(sw, /pathname\.includes\("\/api\/"\)/);
 });
