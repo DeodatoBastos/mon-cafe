@@ -34,6 +34,8 @@ test("styles.css aligns total-copy with balanced spacing and single-row banner",
 
   assert.match(css, /\.total-copy\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.9rem;/);
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
+  assert.match(css, /\.ios-blur-guard::backdrop/);
+  assert.match(css, /padding-top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*0\.75rem\);/);
 });
 
 test("sw.js precaches all app shell assets with relative paths and excludes /api/", () => {
@@ -44,6 +46,7 @@ test("sw.js precaches all app shell assets with relative paths and excludes /api
   assert.match(sw, /"\.\/index\.html"/);
   assert.match(sw, /"\.\/styles\.css"/);
   assert.match(sw, /"\.\/js\/client\/cafeApp\.js"/);
+  assert.match(sw, /"\.\/js\/client\/iosBlurWorkaround\.js"/);
   assert.match(sw, /"\.\/js\/client\/pendingQueue\.js"/);
   assert.match(sw, /"\.\/js\/shared\/i18n\.js"/);
   assert.match(sw, /"\.\/js\/shared\/localeCatalog\.js"/);

@@ -12,6 +12,7 @@ import {
   HttpCountsGateway,
   type CafeViewState
 } from "./countsStore.js";
+import { mountIosBlurWorkaround } from "./iosBlurWorkaround.js";
 
 function readBrowserLanguages(): readonly string[] {
   if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
@@ -101,6 +102,7 @@ async function bootstrapCafeApp(): Promise<void> {
 
   renderer.mount();
   renderer.renderState(controller.readState());
+  mountIosBlurWorkaround(document);
   registerServiceWorker();
   bindReconnectSync(controller);
   await controller.syncFromServer();

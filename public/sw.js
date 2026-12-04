@@ -1,4 +1,4 @@
-const CACHE_NAME = "mon-cafe-v6";
+const CACHE_NAME = "mon-cafe-v7";
 
 const APP_SHELL_ASSETS = [
   "./",
@@ -12,6 +12,7 @@ const APP_SHELL_ASSETS = [
   "./js/client/cafeRenderer.js",
   "./js/client/countsStore.js",
   "./js/client/iconSvg.js",
+  "./js/client/iosBlurWorkaround.js",
   "./js/client/pendingQueue.js",
   "./js/shared/designThemes.js",
   "./js/shared/drinkCatalog.js",
