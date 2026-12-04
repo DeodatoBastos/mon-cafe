@@ -144,7 +144,14 @@ h1 {
   flex-wrap: nowrap;
 }
 
-.total-copy {
+.total-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  min-inline-size: 0;
+}
+
+.total-stat {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -153,7 +160,7 @@ h1 {
 
 .total-label {
   flex: 0 0 auto;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -162,27 +169,16 @@ h1 {
   white-space: nowrap;
 }
 
-.total-metrics {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
 .total-value {
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.total-sep {
-  color: var(--text-secondary);
-  font-weight: 700;
-}
-
 .total-cost {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.45rem;
+  font-weight: 750;
   color: var(--bg-accent);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -314,11 +310,9 @@ button:focus-visible {
   user-select: none;
 }
 
-.drink-tap {
+.drink-info {
   flex: 1 1 auto;
   min-inline-size: 0;
-  border: 0;
-  background: transparent;
   color: var(--text-primary);
   text-align: left;
   padding: 0.3rem 0.35rem;

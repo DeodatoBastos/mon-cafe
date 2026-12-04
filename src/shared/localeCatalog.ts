@@ -22,6 +22,7 @@ export interface LocaleBundle {
   readonly nativeName: string;
   readonly appTitle: string;
   readonly totalLabel: string;
+  readonly totalPayLabel: string;
   readonly resetButton: string;
   readonly resetDialogTitle: string;
   readonly resetDialogBody: string;
@@ -61,6 +62,7 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     nativeName: "Français",
     appTitle: "Mon Café",
     totalLabel: "Total servi",
+    totalPayLabel: "À payer",
     resetButton: "Zéro",
     resetDialogTitle: "Remettre à zéro ?",
     resetDialogBody: "Tous les compteurs passeront à 0.",
@@ -106,6 +108,7 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     nativeName: "English",
     appTitle: "Mon Café",
     totalLabel: "Total served",
+    totalPayLabel: "To pay",
     resetButton: "Reset",
     resetDialogTitle: "Reset counts?",
     resetDialogBody: "All counters will be set to 0.",
@@ -151,6 +154,7 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     nativeName: "Português",
     appTitle: "Mon Café",
     totalLabel: "Total servido",
+    totalPayLabel: "A pagar",
     resetButton: "Zerar",
     resetDialogTitle: "Zerar contadores?",
     resetDialogBody: "Todos os contadores voltarão a 0.",
@@ -196,6 +200,7 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     nativeName: "Deutsch",
     appTitle: "Mon Café",
     totalLabel: "Gesamt",
+    totalPayLabel: "Zu zahlen",
     resetButton: "Null",
     resetDialogTitle: "Zurücksetzen?",
     resetDialogBody: "Alle Zähler werden auf 0 gesetzt.",
@@ -241,6 +246,7 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     nativeName: "Español",
     appTitle: "Mon Café",
     totalLabel: "Total servido",
+    totalPayLabel: "A pagar",
     resetButton: "Cero",
     resetDialogTitle: "¿Reiniciar a cero?",
     resetDialogBody: "Todos los contadores volverán a 0.",

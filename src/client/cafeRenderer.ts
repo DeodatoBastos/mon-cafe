@@ -99,16 +99,14 @@ export class CafeDomRenderer {
     const item = this.doc.createElement("li");
     item.className = "drink-card";
     item.dataset.slug = entry.slug;
-    item.append(this.createIncrementZone(entry), this.createStepperControls(entry));
+    item.append(this.createDrinkInfo(entry), this.createStepperControls(entry));
     return item;
   }
 
-  private createIncrementZone(entry: DrinkEntry): HTMLButtonElement {
-    const button = this.doc.createElement("button");
-    button.type = "button";
-    button.className = "drink-tap";
-    button.dataset.tapFor = entry.slug;
-    button.innerHTML =
+  private createDrinkInfo(entry: DrinkEntry): HTMLDivElement {
+    const info = this.doc.createElement("div");
+    info.className = "drink-info";
+    info.innerHTML =
       `<span class="drink-icon-wrap">${renderDrinkIconSvg(entry.slug)}</span>` +
       `<span class="drink-copy">` +
       `<span class="drink-name" data-name-for="${entry.slug}">${entry.label}</span>` +
@@ -117,8 +115,7 @@ export class CafeDomRenderer {
       `<span class="sub-sep" aria-hidden="true">·</span>` +
       `<span data-sub-for="${entry.slug}">${entry.subtitle}</span>` +
       `</span></span>`;
-    button.addEventListener("click", () => this.hooks.onDelta(entry.slug, 1));
-    return button;
+    return info;
   }
 
   private createStepperControls(entry: DrinkEntry): HTMLDivElement {
@@ -280,6 +277,7 @@ export class CafeDomRenderer {
     langBtn.setAttribute("aria-label", bundle.languageButtonLabel);
     this.setAriaLabel("#total-banner", bundle.totalSectionLabel);
     this.setText("#total-label", bundle.totalLabel);
+    this.setText("#total-pay-label", bundle.totalPayLabel);
     this.setText("#reset-btn", bundle.resetButton);
     this.setAriaLabel("#drink-list", bundle.drinkListLabel);
     this.setText("#lang-dialog-title", bundle.languageDialogTitle);
@@ -301,7 +299,6 @@ export class CafeDomRenderer {
       this.setText(`[data-sub-for="${entry.slug}"]`, copy.subtitle);
       const addLabel = `${bundle.addDrinkPrefix} ${copy.label}`;
       const removeLabel = `${bundle.removeDrinkPrefix} ${copy.label}`;
-      this.setAriaLabel(`[data-tap-for="${entry.slug}"]`, addLabel);
       this.setAriaLabel(`[data-plus-for="${entry.slug}"]`, addLabel);
       this.setAriaLabel(`[data-minus-for="${entry.slug}"]`, removeLabel);
     }

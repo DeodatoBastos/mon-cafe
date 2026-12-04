@@ -18,6 +18,7 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.match(html, /id="sync-btn"/);
   assert.match(html, /id="prices-btn"/);
   assert.match(html, /id="prices-dialog"/);
+  assert.match(html, /id="total-pay-label"/);
   assert.match(html, /id="total-cost"/);
   assert.match(html, /id="lang-btn"/);
   assert.match(html, /id="lang-dialog"/);
@@ -31,13 +32,17 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.doesNotMatch(html, /de boissons passeront/);
 });
 
-test("styles.css aligns total-copy with balanced spacing and single-row banner", () => {
+test("styles.css aligns total-stats with single-row banner and non-button drink-info", () => {
   const cssPath = resolve(process.cwd(), "public/styles.css");
   const css = readFileSync(cssPath, "utf8");
+  const rendererPath = resolve(process.cwd(), "src/client/cafeRenderer.ts");
+  const rendererSrc = readFileSync(rendererPath, "utf8");
 
   assert.match(css, /\*,\s*\*::before,\s*\*::after\s*\{[^}]*touch-action:\s*manipulation;/);
-  assert.match(css, /\.total-copy\s*\{[^}]*flex-direction:\s*column;/);
+  assert.match(css, /\.total-stats\s*\{[^}]*display:\s*flex;/);
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
+  assert.match(css, /\.drink-info\s*\{/);
+  assert.doesNotMatch(rendererSrc, /drink-tap/);
   assert.match(css, /\.ios-blur-guard::backdrop/);
   assert.match(css, /padding-top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*0\.75rem\);/);
 });
