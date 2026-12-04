@@ -9,6 +9,12 @@ import {
   type DrinkSlug
 } from "../shared/drinkCatalog.js";
 import {
+  formatCentsAsEuro,
+  formatCentsForInput,
+  parseEuroInputToCents,
+  type DrinkPrices
+} from "../shared/drinkPrices.js";
+import {
   LOCALE_CATALOG,
   getLocaleBundle,
   type LocaleBundle,
@@ -24,6 +30,8 @@ export interface CafeDomHooks {
   onConfirmReset(): void;
   onToggleTheme(): void;
   onSelectLocale(preference: LocalePreference): void;
+  onSavePrices(prices: DrinkPrices): void;
+  onResetPrices(): void;
   onSync(): void;
 }
 
@@ -38,6 +46,7 @@ export class CafeDomRenderer {
   private renderedSyncMode: CafeViewState["syncMode"] | null = null;
   private renderedLocale: LocaleId | null = null;
   private renderedLocalePref: LocalePreference | null = null;
+  private latestState: CafeViewState | null = null;
 
   constructor(doc: Document, hooks: CafeDomHooks) {
     this.doc = doc;
@@ -50,9 +59,11 @@ export class CafeDomRenderer {
   }
 
   renderState(state: CafeViewState, announcement?: string): void {
+    this.latestState = state;
     const bundle = getLocaleBundle(state.locale);
     this.applyLocale(state.locale, state.localePref, bundle);
     this.applyTheme(state.themeId, bundle);
+    this.updatePricesDisplay(state.prices, state.locale);
     this.updateCountsDisplay(state);
     this.updateSyncBadge(state, bundle);
     if (announcement) {
@@ -66,6 +77,14 @@ export class CafeDomRenderer {
 
   openLangDialog(): void {
     this.queryElement<HTMLDialogElement>("#lang-dialog").showModal();
+  }
+
+  openPricesDialog(): void {
+    if (!this.latestState) {
+      return;
+    }
+    this.renderPriceInputs(this.latestState.prices, this.latestState.locale);
+    this.queryElement<HTMLDialogElement>("#prices-dialog").showModal();
   }
 
   private renderDrinkCards(): void {
@@ -93,8 +112,11 @@ export class CafeDomRenderer {
       `<span class="drink-icon-wrap">${renderDrinkIconSvg(entry.slug)}</span>` +
       `<span class="drink-copy">` +
       `<span class="drink-name" data-name-for="${entry.slug}">${entry.label}</span>` +
-      `<span class="drink-sub" data-sub-for="${entry.slug}">${entry.subtitle}</span>` +
-      `</span>`;
+      `<span class="drink-sub">` +
+      `<span class="drink-price" data-price-for="${entry.slug}">0,00 €</span>` +
+      `<span class="sub-sep" aria-hidden="true">·</span>` +
+      `<span data-sub-for="${entry.slug}">${entry.subtitle}</span>` +
+      `</span></span>`;
     button.addEventListener("click", () => this.hooks.onDelta(entry.slug, 1));
     return button;
   }
@@ -126,6 +148,7 @@ export class CafeDomRenderer {
 
   private bindGlobalControls(): void {
     this.queryElement("#sync-btn").addEventListener("click", () => this.hooks.onSync());
+    this.queryElement("#prices-btn").addEventListener("click", () => this.openPricesDialog());
     this.queryElement("#lang-btn").addEventListener("click", () => this.openLangDialog());
     this.queryElement("#theme-toggle-btn").addEventListener("click", () =>
       this.hooks.onToggleTheme()
@@ -133,8 +156,25 @@ export class CafeDomRenderer {
     this.queryElement("#reset-btn").addEventListener("click", () =>
       this.hooks.onRequestReset()
     );
+    this.bindDialogControls();
+  }
+
+  private bindDialogControls(): void {
     this.queryElement("#close-lang-btn").addEventListener("click", () => {
       this.queryElement<HTMLDialogElement>("#lang-dialog").close();
+    });
+    this.queryElement("#close-prices-btn").addEventListener("click", () => {
+      this.queryElement<HTMLDialogElement>("#prices-dialog").close();
+    });
+    this.queryElement("#reset-prices-btn").addEventListener("click", () => {
+      this.hooks.onResetPrices();
+      if (this.latestState) {
+        this.renderPriceInputs(this.latestState.prices, this.latestState.locale);
+      }
+    });
+    this.queryElement<HTMLFormElement>("#prices-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.handlePricesSubmit();
     });
     this.queryElement("#cancel-reset-btn").addEventListener("click", () => {
       this.queryElement<HTMLDialogElement>("#reset-dialog").close();
@@ -143,6 +183,71 @@ export class CafeDomRenderer {
       this.queryElement<HTMLDialogElement>("#reset-dialog").close();
       this.hooks.onConfirmReset();
     });
+  }
+
+  private renderPriceInputs(prices: DrinkPrices, locale: LocaleId): void {
+    const bundle = getLocaleBundle(locale);
+    const list = this.queryElement<HTMLDivElement>("#prices-list");
+    list.innerHTML = "";
+    this.setText("#prices-error", "");
+    for (const entry of DRINK_CATALOG) {
+      list.appendChild(this.createPriceRow(entry.slug, bundle.drinks[entry.slug].label, prices[entry.slug]));
+    }
+  }
+
+  private createPriceRow(slug: DrinkSlug, label: string, cents: number): HTMLLabelElement {
+    const row = this.doc.createElement("label");
+    row.className = "price-row";
+    row.htmlFor = `price-input-${slug}`;
+    row.innerHTML =
+      `<span class="price-row-label">${label}</span>` +
+      `<span class="price-input-wrap">` +
+      `<input id="price-input-${slug}" class="price-input" type="text" ` +
+      `inputmode="decimal" autocomplete="off" data-price-input="${slug}" ` +
+      `value="${formatCentsForInput(cents)}">` +
+      `<span class="price-currency" aria-hidden="true">€</span></span>`;
+    return row;
+  }
+
+  private handlePricesSubmit(): void {
+    const parsed = this.readPricesForm();
+    if (!parsed) {
+      return;
+    }
+    this.queryElement<HTMLDialogElement>("#prices-dialog").close();
+    this.hooks.onSavePrices(parsed);
+  }
+
+  private readPricesForm(): DrinkPrices | null {
+    const values: {
+      "cafe-simple": number;
+      "cappuccino": number;
+      "double": number;
+      "creme": number;
+      "allonge": number;
+      "the": number;
+      "chocolat-chaud": number;
+    } = {
+      "cafe-simple": 0,
+      "cappuccino": 0,
+      "double": 0,
+      "creme": 0,
+      "allonge": 0,
+      "the": 0,
+      "chocolat-chaud": 0
+    };
+    for (const entry of DRINK_CATALOG) {
+      const input = this.queryElement<HTMLInputElement>(`[data-price-input="${entry.slug}"]`);
+      try {
+        values[entry.slug] = parseEuroInputToCents(input.value);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.setText("#prices-error", message);
+        input.focus();
+        return null;
+      }
+    }
+    return values;
   }
 
   private applyLocale(
@@ -159,7 +264,6 @@ export class CafeDomRenderer {
     if (localeChanged) {
       this.updateChromeCopy(bundle);
       this.updateDrinkCopy(bundle);
-      // Force theme & sync aria-labels to refresh in the new language.
       this.renderedThemeId = null;
       this.renderedSyncMode = null;
     }
@@ -170,19 +274,24 @@ export class CafeDomRenderer {
     this.doc.documentElement.lang = bundle.id;
     this.doc.title = bundle.appTitle;
     this.queryElement("#app-title").textContent = bundle.appTitle;
+    this.setAriaLabel("#prices-btn", bundle.pricesButtonLabel);
     const langBtn = this.queryElement<HTMLButtonElement>("#lang-btn");
     langBtn.textContent = bundle.code;
     langBtn.setAttribute("aria-label", bundle.languageButtonLabel);
-    this.queryElement("#total-banner").setAttribute("aria-label", bundle.totalSectionLabel);
-    this.queryElement("#total-label").textContent = bundle.totalLabel;
-    this.queryElement("#reset-btn").textContent = bundle.resetButton;
-    this.queryElement("#drink-list").setAttribute("aria-label", bundle.drinkListLabel);
-    this.queryElement("#lang-dialog-title").textContent = bundle.languageDialogTitle;
-    this.queryElement("#close-lang-btn").setAttribute("aria-label", bundle.closeLabel);
-    this.queryElement("#reset-dialog-title").textContent = bundle.resetDialogTitle;
-    this.queryElement("#reset-dialog-intro").textContent = bundle.resetDialogBody;
-    this.queryElement("#cancel-reset-btn").textContent = bundle.cancelButton;
-    this.queryElement("#confirm-reset-btn").textContent = bundle.confirmButton;
+    this.setAriaLabel("#total-banner", bundle.totalSectionLabel);
+    this.setText("#total-label", bundle.totalLabel);
+    this.setText("#reset-btn", bundle.resetButton);
+    this.setAriaLabel("#drink-list", bundle.drinkListLabel);
+    this.setText("#lang-dialog-title", bundle.languageDialogTitle);
+    this.setAriaLabel("#close-lang-btn", bundle.closeLabel);
+    this.setText("#prices-dialog-title", bundle.pricesDialogTitle);
+    this.setAriaLabel("#close-prices-btn", bundle.closeLabel);
+    this.setText("#reset-prices-btn", bundle.resetPricesButton);
+    this.setText("#save-prices-btn", bundle.saveButton);
+    this.setText("#reset-dialog-title", bundle.resetDialogTitle);
+    this.setText("#reset-dialog-intro", bundle.resetDialogBody);
+    this.setText("#cancel-reset-btn", bundle.cancelButton);
+    this.setText("#confirm-reset-btn", bundle.confirmButton);
   }
 
   private updateDrinkCopy(bundle: LocaleBundle): void {
@@ -195,6 +304,15 @@ export class CafeDomRenderer {
       this.setAriaLabel(`[data-tap-for="${entry.slug}"]`, addLabel);
       this.setAriaLabel(`[data-plus-for="${entry.slug}"]`, addLabel);
       this.setAriaLabel(`[data-minus-for="${entry.slug}"]`, removeLabel);
+    }
+  }
+
+  private updatePricesDisplay(prices: DrinkPrices, locale: LocaleId): void {
+    for (const entry of DRINK_CATALOG) {
+      this.setText(
+        `[data-price-for="${entry.slug}"]`,
+        formatCentsAsEuro(prices[entry.slug], locale)
+      );
     }
   }
 
@@ -261,7 +379,8 @@ export class CafeDomRenderer {
   }
 
   private updateCountsDisplay(state: CafeViewState): void {
-    this.queryElement("#total-count").textContent = String(state.snapshot.total);
+    this.setText("#total-count", String(state.snapshot.total));
+    this.setText("#total-cost", formatCentsAsEuro(state.totalCents, state.locale));
     for (const entry of DRINK_CATALOG) {
       const count = readDrinkCount(state.snapshot.counts, entry.slug);
       this.updateSingleRow(entry.slug, count);

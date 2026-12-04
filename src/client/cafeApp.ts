@@ -1,5 +1,6 @@
 import { toggleDesignTheme } from "../shared/designThemes.js";
 import type { DrinkSlug } from "../shared/drinkCatalog.js";
+import type { DrinkPrices } from "../shared/drinkPrices.js";
 import {
   getDrinkCopy,
   getLocaleBundle,
@@ -88,6 +89,16 @@ async function bootstrapCafeApp(): Promise<void> {
         nextState,
         `${bundle.languageDialogTitle}: ${bundle.nativeName}.`
       );
+    },
+    onSavePrices: (prices: DrinkPrices) => {
+      const nextState = controller.updatePrices(prices);
+      const bundle = getLocaleBundle(nextState.locale);
+      renderer?.renderState(nextState, bundle.pricesSavedMessage);
+    },
+    onResetPrices: () => {
+      const nextState = controller.resetPrices();
+      const bundle = getLocaleBundle(nextState.locale);
+      renderer?.renderState(nextState, bundle.pricesSavedMessage);
     },
     onSync: () => {
       void controller.syncFromServer().then((nextState) => {

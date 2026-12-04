@@ -30,6 +30,11 @@ export interface LocaleBundle {
   readonly languageDialogTitle: string;
   readonly languageAutoLabel: string;
   readonly languageButtonLabel: string;
+  readonly pricesButtonLabel: string;
+  readonly pricesDialogTitle: string;
+  readonly resetPricesButton: string;
+  readonly saveButton: string;
+  readonly pricesSavedMessage: string;
   readonly closeLabel: string;
   readonly drinkListLabel: string;
   readonly totalSectionLabel: string;
@@ -64,6 +69,11 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     languageDialogTitle: "Langue",
     languageAutoLabel: "Automatique (système)",
     languageButtonLabel: "Changer la langue",
+    pricesButtonLabel: "Modifier les tarifs",
+    pricesDialogTitle: "Tarifs (€)",
+    resetPricesButton: "Par défaut",
+    saveButton: "Enregistrer",
+    pricesSavedMessage: "Tarifs mis à jour.",
     closeLabel: "Fermer",
     drinkListLabel: "Liste des boissons",
     totalSectionLabel: "Total des boissons",
@@ -104,6 +114,11 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     languageDialogTitle: "Language",
     languageAutoLabel: "Automatic (system)",
     languageButtonLabel: "Change language",
+    pricesButtonLabel: "Edit prices",
+    pricesDialogTitle: "Prices (€)",
+    resetPricesButton: "Defaults",
+    saveButton: "Save",
+    pricesSavedMessage: "Prices updated.",
     closeLabel: "Close",
     drinkListLabel: "Drink list",
     totalSectionLabel: "Total drinks",
@@ -144,6 +159,11 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     languageDialogTitle: "Idioma",
     languageAutoLabel: "Automático (sistema)",
     languageButtonLabel: "Mudar idioma",
+    pricesButtonLabel: "Editar preços",
+    pricesDialogTitle: "Preços (€)",
+    resetPricesButton: "Padrão",
+    saveButton: "Salvar",
+    pricesSavedMessage: "Preços atualizados.",
     closeLabel: "Fechar",
     drinkListLabel: "Lista de bebidas",
     totalSectionLabel: "Total de bebidas",
@@ -184,6 +204,11 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     languageDialogTitle: "Sprache",
     languageAutoLabel: "Automatisch (System)",
     languageButtonLabel: "Sprache ändern",
+    pricesButtonLabel: "Preise bearbeiten",
+    pricesDialogTitle: "Preise (€)",
+    resetPricesButton: "Standard",
+    saveButton: "Speichern",
+    pricesSavedMessage: "Preise aktualisiert.",
     closeLabel: "Schließen",
     drinkListLabel: "Getränkeliste",
     totalSectionLabel: "Gesamtzahl",
@@ -224,6 +249,11 @@ export const LOCALE_CATALOG: readonly LocaleBundle[] = [
     languageDialogTitle: "Idioma",
     languageAutoLabel: "Automático (sistema)",
     languageButtonLabel: "Cambiar idioma",
+    pricesButtonLabel: "Editar precios",
+    pricesDialogTitle: "Precios (€)",
+    resetPricesButton: "Por defecto",
+    saveButton: "Guardar",
+    pricesSavedMessage: "Precios actualizados.",
     closeLabel: "Cerrar",
     drinkListLabel: "Lista de bebidas",
     totalSectionLabel: "Total de bebidas",

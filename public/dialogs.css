@@ -1,0 +1,157 @@
+/* Native <dialog> modals for reset, language, and price editing */
+.modal-sheet {
+  inline-size: min(92vw, 28rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  padding: 1.1rem;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+}
+
+.modal-sheet::backdrop {
+  background-color: rgb(0 0 0 / 0.55);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dialog-intro {
+  margin: 0.55rem 0 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  text-wrap: pretty;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.lang-grid {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lang-option {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.lang-option[aria-pressed="true"] {
+  border-color: var(--bg-accent);
+  border-width: 2px;
+  background-color: var(--bg-accent-soft);
+}
+
+.lang-badge {
+  min-inline-size: 2.8rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--bg-accent);
+  background-color: var(--bg-accent-soft);
+  border-radius: 8px;
+  padding: 0.25rem 0.4rem;
+}
+
+.lang-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.prices-form {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.prices-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+}
+
+.price-row-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-inline-size: 0;
+}
+
+.price-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.price-input {
+  inline-size: 4.8rem;
+  min-block-size: 2.3rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.price-input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.price-currency {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.prices-error {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bg-danger);
+}
+
+.prices-error:empty {
+  display: none;
+}
+
+.prices-actions {
+  justify-content: space-between;
+}
+
+.btn-save {
+  background-color: var(--bg-accent);
+  color: var(--text-on-accent);
+  border-color: var(--bg-accent);
+  padding-inline: 1rem;
+  white-space: nowrap;
+}

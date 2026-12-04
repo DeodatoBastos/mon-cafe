@@ -95,6 +95,9 @@ export function mountDoubleTapZoomGuard(doc: Document): void {
   doc.addEventListener(
     "touchend",
     (event: TouchEvent) => {
+      if (event.target instanceof HTMLInputElement) {
+        return;
+      }
       if (!guard.shouldInterceptTouchEnd(Date.now(), event.touches.length)) {
         return;
       }

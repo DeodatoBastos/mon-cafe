@@ -229,3 +229,24 @@ test("CafeCountsController detects system language and persists manual override"
   const backToAuto = reloaded.selectLocale("auto");
   assert.equal(backToAuto.locale, "pt");
 });
+
+test("CafeCountsController computes total cost, persists custom prices, and resets prices", () => {
+  const storage = new FakeStorageGateway();
+  const remote = new FakeRemoteCountsGateway();
+  const controller = new CafeCountsController(storage, remote);
+
+  controller.queueDrinkDelta("cafe-simple", 2);
+  assert.equal(controller.readState().totalCents, 160);
+
+  const custom = { ...controller.readState().prices, "cafe-simple": 95 };
+  const updated = controller.updatePrices(custom);
+  assert.equal(updated.totalCents, 190);
+
+  const reloaded = new CafeCountsController(storage, remote);
+  assert.equal(reloaded.readState().prices["cafe-simple"], 95);
+  assert.equal(reloaded.readState().totalCents, 190);
+
+  const reset = reloaded.resetPrices();
+  assert.equal(reset.prices["cafe-simple"], 80);
+  assert.equal(reset.totalCents, 160);
+});

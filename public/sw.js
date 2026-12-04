@@ -1,9 +1,10 @@
-const CACHE_NAME = "mon-cafe-v8";
+const CACHE_NAME = "mon-cafe-v9";
 
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./dialogs.css",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -17,6 +18,7 @@ const APP_SHELL_ASSETS = [
   "./js/client/touchZoomGuard.js",
   "./js/shared/designThemes.js",
   "./js/shared/drinkCatalog.js",
+  "./js/shared/drinkPrices.js",
   "./js/shared/i18n.js",
   "./js/shared/localeCatalog.js"
 ];

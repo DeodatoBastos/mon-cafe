@@ -14,6 +14,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./dialogs.css">
     <script type="module" src="./js/client/cafeApp.js"></script>
   </head>
   <body>
@@ -35,6 +36,15 @@
                 <path d="M4 17a9 9 0 0 0 15.5 2.5"/>
                 <path d="M4 21v-4h4"/>
               </svg>
+            </button>
+            <button
+              type="button"
+              id="prices-btn"
+              class="ghost-btn icon-square-btn lang-code-btn"
+              aria-haspopup="dialog"
+              aria-label="Modifier les tarifs"
+            >
+              €
             </button>
             <button
               type="button"
@@ -62,7 +72,11 @@
         <section id="total-banner" class="total-banner" aria-label="Total des boissons">
           <div class="total-copy">
             <span id="total-label" class="total-label">Total servi</span>
-            <span id="total-count" class="total-value">0</span>
+            <div class="total-metrics">
+              <span id="total-count" class="total-value">0</span>
+              <span class="total-sep" aria-hidden="true">·</span>
+              <span id="total-cost" class="total-cost">0,00 €</span>
+            </div>
           </div>
           <div class="total-actions">
             <button type="button" id="reset-btn" class="action-btn action-danger">
@@ -78,6 +92,28 @@
 
       <p id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
     </div>
+
+    <dialog id="prices-dialog" class="modal-sheet" aria-labelledby="prices-dialog-title">
+      <div class="dialog-head">
+        <h2 id="prices-dialog-title">Tarifs (€)</h2>
+        <button
+          type="button"
+          id="close-prices-btn"
+          class="ghost-btn icon-square-btn close-icon-btn"
+          aria-label="Fermer"
+        >
+          X
+        </button>
+      </div>
+      <form id="prices-form" class="prices-form">
+        <div id="prices-list" class="prices-list"></div>
+        <p id="prices-error" class="prices-error" role="alert"></p>
+        <div class="dialog-actions prices-actions">
+          <button type="button" id="reset-prices-btn" class="ghost-btn">Par défaut</button>
+          <button type="submit" id="save-prices-btn" class="btn-save">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="lang-dialog" class="modal-sheet" aria-labelledby="lang-dialog-title">
       <div class="dialog-head">

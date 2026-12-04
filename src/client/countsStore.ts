@@ -19,6 +19,12 @@ import {
   type DrinkSlug
 } from "../shared/drinkCatalog.js";
 import {
+  computeTotalCents,
+  createDefaultDrinkPrices,
+  sanitizeDrinkPrices,
+  type DrinkPrices
+} from "../shared/drinkPrices.js";
+import {
   enqueueMutation,
   parsePendingQueue,
   type PendingMutation
@@ -28,6 +34,7 @@ const COUNTS_STORAGE_KEY = "comptoir-cafe:snapshot:v1";
 const THEME_STORAGE_KEY = "comptoir-cafe:theme:v1";
 const QUEUE_STORAGE_KEY = "mon-cafe:queue:v1";
 const LOCALE_STORAGE_KEY = "mon-cafe:locale:v1";
+const PRICES_STORAGE_KEY = "mon-cafe:prices:v1";
 const REQUEST_TIMEOUT_MS = 3500;
 
 export type SyncMode = "server" | "local" | "static";
@@ -62,6 +69,8 @@ export interface UndoRecord {
 
 export interface CafeViewState {
   readonly snapshot: DrinkSnapshot;
+  readonly prices: DrinkPrices;
+  readonly totalCents: number;
   readonly themeId: DesignThemeId;
   readonly localePref: LocalePreference;
   readonly locale: LocaleId;
@@ -159,6 +168,7 @@ export class CafeCountsController {
   private readonly onStateChange: StateChangeListener | undefined;
   private readonly systemLanguages: readonly string[];
   private snapshot: DrinkSnapshot;
+  private prices: DrinkPrices;
   private themeId: DesignThemeId;
   private localePref: LocalePreference;
   private syncMode: SyncMode = "local";
@@ -177,6 +187,7 @@ export class CafeCountsController {
     this.onStateChange = onStateChange;
     this.systemLanguages = systemLanguages;
     this.snapshot = this.loadLocalSnapshot();
+    this.prices = this.loadSavedPrices();
     this.themeId = this.loadSavedTheme();
     this.localePref = this.loadSavedLocale();
     this.pendingOps = parsePendingQueue(this.storage.readItem(QUEUE_STORAGE_KEY));
@@ -185,6 +196,8 @@ export class CafeCountsController {
   readState(): CafeViewState {
     return {
       snapshot: this.snapshot,
+      prices: this.prices,
+      totalCents: computeTotalCents(this.snapshot.counts, this.prices),
       themeId: this.themeId,
       localePref: this.localePref,
       locale: resolveActiveLocale(this.localePref, this.systemLanguages),
@@ -309,6 +322,24 @@ export class CafeCountsController {
     return this.readState();
   }
 
+  /**
+   * Persist updated custom drink prices in euro cents.
+   * Example: `const state = controller.updatePrices(nextPrices);`
+   */
+  updatePrices(prices: DrinkPrices): CafeViewState {
+    this.prices = sanitizeDrinkPrices(prices);
+    this.storage.writeItem(PRICES_STORAGE_KEY, JSON.stringify(this.prices));
+    return this.readState();
+  }
+
+  /**
+   * Restore drink prices back to the default menu values.
+   * Example: `const state = controller.resetPrices();`
+   */
+  resetPrices(): CafeViewState {
+    return this.updatePrices(createDefaultDrinkPrices());
+  }
+
   private async drainPendingQueue(): Promise<CafeViewState> {
     let lastServerSnapshot: DrinkSnapshot | null = null;
     while (this.pendingOps.length > 0) {
@@ -417,5 +448,17 @@ export class CafeCountsController {
       return saved;
     }
     return DEFAULT_LOCALE_PREFERENCE;
+  }
+
+  private loadSavedPrices(): DrinkPrices {
+    const raw = this.storage.readItem(PRICES_STORAGE_KEY);
+    if (raw === null) {
+      return createDefaultDrinkPrices();
+    }
+    try {
+      return sanitizeDrinkPrices(JSON.parse(raw));
+    } catch {
+      return createDefaultDrinkPrices();
+    }
   }
 }
