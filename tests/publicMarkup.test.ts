@@ -32,6 +32,7 @@ test("styles.css aligns total-copy with balanced spacing and single-row banner",
   const cssPath = resolve(process.cwd(), "public/styles.css");
   const css = readFileSync(cssPath, "utf8");
 
+  assert.match(css, /\*,\s*\*::before,\s*\*::after\s*\{[^}]*touch-action:\s*manipulation;/);
   assert.match(css, /\.total-copy\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.9rem;/);
   assert.match(css, /\.total-banner\s*\{[^}]*flex-wrap:\s*nowrap;/);
   assert.match(css, /\.ios-blur-guard::backdrop/);
@@ -48,6 +49,7 @@ test("sw.js precaches all app shell assets with relative paths and excludes /api
   assert.match(sw, /"\.\/js\/client\/cafeApp\.js"/);
   assert.match(sw, /"\.\/js\/client\/iosBlurWorkaround\.js"/);
   assert.match(sw, /"\.\/js\/client\/pendingQueue\.js"/);
+  assert.match(sw, /"\.\/js\/client\/touchZoomGuard\.js"/);
   assert.match(sw, /"\.\/js\/shared\/i18n\.js"/);
   assert.match(sw, /"\.\/js\/shared\/localeCatalog\.js"/);
   assert.match(sw, /pathname\.includes\("\/api\/"\)/);

@@ -13,6 +13,7 @@ import {
   type CafeViewState
 } from "./countsStore.js";
 import { mountIosBlurWorkaround } from "./iosBlurWorkaround.js";
+import { mountDoubleTapZoomGuard } from "./touchZoomGuard.js";
 
 function readBrowserLanguages(): readonly string[] {
   if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
@@ -103,6 +104,7 @@ async function bootstrapCafeApp(): Promise<void> {
   renderer.mount();
   renderer.renderState(controller.readState());
   mountIosBlurWorkaround(document);
+  mountDoubleTapZoomGuard(document);
   registerServiceWorker();
   bindReconnectSync(controller);
   await controller.syncFromServer();

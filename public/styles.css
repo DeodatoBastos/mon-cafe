@@ -60,6 +60,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  touch-action: manipulation;
 }
 
 html,
@@ -92,6 +93,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .header-top {
@@ -289,6 +292,8 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .drink-tap {
