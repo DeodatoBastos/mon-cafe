@@ -1,7 +1,7 @@
 {
   "name": "cafe",
   "version": "1.0.0",
-  "description": "Mobile-first French coffee counter PWA with live sync and selectable designs",
+  "description": "Mon Cafe — mobile-first offline PWA to count hot drinks and track total cost in EUR",
   "type": "module",
   "scripts": {
     "build:server": "tsc -p tsconfig.json",
@@ -14,7 +14,10 @@
     "coffee",
     "counter",
     "pwa",
-    "mobile",
+    "mobile-first",
+    "offline-first",
+    "i18n",
+    "typescript",
     "tailscale"
   ],
   "author": "",

@@ -1,26 +1,32 @@
 # Mon Café
 
-A simple, mobile-first Progressive Web App (PWA) for counting hot drinks in French.
+A lightweight, mobile-first Progressive Web App (PWA) for counting hot drinks and tracking the total amount to pay in euros.
 
-**Live site:** https://deodatobastos.github.io/mon-cafe/
+**Live app:** https://deodatobastos.github.io/mon-cafe/
 
-## Drinks Tracked
+## Drinks and Default Prices
 
-- Café simple
-- Cappuccino
-- Double
-- Crème
-- Allongé
-- Thé
-- Chocolat chaud
+Default prices follow the *Le Monde des Arômes* menu (20cl / Petit) and can be customized anytime via the `€` button in the app:
+
+| Drink (FR) | Default Price |
+| :--- | ---: |
+| Café simple | 0,80 € |
+| Cappuccino | 1,10 € |
+| Double | 1,20 € |
+| Crème | 1,10 € |
+| Allongé | 1,05 € |
+| Thé | 0,75 € |
+| Chocolat chaud | 1,10 € |
 
 ## Features
 
-- Simple `+` / `-` counting with live **Total servi** and **À payer** (total to pay) displays, editable per-drink prices (`€`), and a reset confirmation dialog.
-- Automatic system language detection with a manual switcher for French (`FR`), English (`EN`), Portuguese (`PT`), German (`DE`), and Spanish (`ES`), translating both UI controls and drink names.
-- Light (**Bistrot Parisien**) and dark (**Espresso Noir**) themes via the moon/sun button.
-- Works offline as an installable mobile PWA (`Add to Home Screen`), saving counts in `localStorage`.
-- Optional self-hosted Node.js server mode (`data/counts.json`) with automatic background sync across devices (for example over Tailscale).
+- **Fast `+` / `-` counting:** Updates immediately with zero delay and ignores accidental taps on drink names or iOS double-tap zoom.
+- **Live totals:** Shows both **Total servi** (cup count) and **À payer** (total EUR to pay) side by side, with a reset confirmation dialog.
+- **Editable prices (`€`):** Adjust any drink price (supports `.` or `,` decimals), persisted in `localStorage`, with one-tap restore to defaults.
+- **Multi-language (`FR`, `EN`, `PT`, `DE`, `ES`):** Automatically adapts to your device language with a manual switcher in the header, translating both controls and drink names while keeping the classic **Mon Café** title.
+- **Light and dark themes:** Toggle between **Bistrot Parisien** (light) and **Espresso Noir** (dark) via the moon/sun button.
+- **Offline-first PWA:** Installable on Android and iOS (`Add to Home Screen`) with full offline precaching and iOS Home Screen safe-area / top-blur handling.
+- **Optional self-hosted sync:** When served by the included zero-dependency Node.js server (`data/counts.json`), counts sync automatically across devices (e.g., over Tailscale) with an offline mutation queue. On static hosting (GitHub Pages), the app switches cleanly to local-only storage.
 
 ## Local Development
 
@@ -29,7 +35,7 @@ npm install
 npm start
 ```
 
-By default, the server listens on `http://127.0.0.1:3456`. Override with `PORT=<port>` or `HOST=<host>`.
+The server listens on `http://127.0.0.1:3456` by default. Override with `PORT=<port>`, `--port <port>`, or `HOST=<host>`.
 
 Run the test suite:
 
@@ -39,10 +45,10 @@ npm test
 
 ## Self-Hosting with Tailscale (Optional)
 
-To share the same counts across your own devices over Tailscale HTTPS:
+To share the same live counts across your own devices over Tailscale HTTPS:
 
 ```bash
 tailscale serve --bg --https=8443 http://127.0.0.1:3456
 ```
 
-A sample `systemd` user unit is included in `deploy/mon-cafe.service`.
+A user `systemd` unit is included in `deploy/mon-cafe.service`.
