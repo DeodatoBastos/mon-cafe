@@ -20,7 +20,7 @@
     <div class="app-shell">
       <header class="app-header">
         <div class="header-top">
-          <h1>Mon Café</h1>
+          <h1 id="app-title">Mon Café</h1>
           <div class="header-actions">
             <button
               type="button"
@@ -38,6 +38,15 @@
             </button>
             <button
               type="button"
+              id="lang-btn"
+              class="ghost-btn icon-square-btn lang-code-btn"
+              aria-haspopup="dialog"
+              aria-label="Changer la langue"
+            >
+              FR
+            </button>
+            <button
+              type="button"
               id="theme-toggle-btn"
               class="ghost-btn icon-square-btn"
               aria-label="Passer au thème sombre"
@@ -50,9 +59,9 @@
           </div>
         </div>
 
-        <section class="total-banner" aria-label="Total des boissons">
+        <section id="total-banner" class="total-banner" aria-label="Total des boissons">
           <div class="total-copy">
-            <span class="total-label">Total servi</span>
+            <span id="total-label" class="total-label">Total servi</span>
             <span id="total-count" class="total-value">0</span>
           </div>
           <div class="total-actions">
@@ -70,11 +79,26 @@
       <p id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
     </div>
 
+    <dialog id="lang-dialog" class="modal-sheet" aria-labelledby="lang-dialog-title">
+      <div class="dialog-head">
+        <h2 id="lang-dialog-title">Langue</h2>
+        <button
+          type="button"
+          id="close-lang-btn"
+          class="ghost-btn icon-square-btn close-icon-btn"
+          aria-label="Fermer"
+        >
+          X
+        </button>
+      </div>
+      <div id="lang-options" class="lang-grid"></div>
+    </dialog>
+
     <dialog id="reset-dialog" class="modal-sheet" aria-labelledby="reset-dialog-title">
       <div class="dialog-head">
         <h2 id="reset-dialog-title">Remettre à zéro ?</h2>
       </div>
-      <p class="dialog-intro">
+      <p id="reset-dialog-intro" class="dialog-intro">
         Tous les compteurs passeront à 0.
       </p>
       <div class="dialog-actions">

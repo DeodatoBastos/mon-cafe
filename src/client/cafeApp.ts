@@ -1,5 +1,10 @@
-import { findDesignTheme, toggleDesignTheme } from "../shared/designThemes.js";
-import { DRINK_CATALOG, type DrinkSlug } from "../shared/drinkCatalog.js";
+import { toggleDesignTheme } from "../shared/designThemes.js";
+import type { DrinkSlug } from "../shared/drinkCatalog.js";
+import {
+  getDrinkCopy,
+  getLocaleBundle,
+  type LocalePreference
+} from "../shared/i18n.js";
 import { CafeDomRenderer } from "./cafeRenderer.js";
 import {
   BrowserStorageGateway,
@@ -8,9 +13,14 @@ import {
   type CafeViewState
 } from "./countsStore.js";
 
-function findDrinkLabel(slug: DrinkSlug): string {
-  const entry = DRINK_CATALOG.find((item) => item.slug === slug);
-  return entry ? entry.label : slug;
+function readBrowserLanguages(): readonly string[] {
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    return navigator.languages;
+  }
+  if (typeof navigator.language === "string" && navigator.language.length > 0) {
+    return [navigator.language];
+  }
+  return [];
 }
 
 function registerServiceWorker(): void {
@@ -40,36 +50,50 @@ async function bootstrapCafeApp(): Promise<void> {
     new HttpCountsGateway(),
     (nextState: CafeViewState) => {
       renderer?.renderState(nextState);
-    }
+    },
+    readBrowserLanguages()
   );
   renderer = new CafeDomRenderer(document, {
     onDelta: (slug: DrinkSlug, delta: number) => {
       const nextState = controller.queueDrinkDelta(slug, delta);
-      const label = findDrinkLabel(slug);
+      const bundle = getLocaleBundle(nextState.locale);
+      const label = getDrinkCopy(nextState.locale, slug).label;
       const count = nextState.snapshot.counts[slug];
       renderer?.renderState(
         nextState,
-        `${label} : ${count}. Total : ${nextState.snapshot.total}.`
+        `${label}: ${count}. ${bundle.totalWord}: ${nextState.snapshot.total}.`
       );
     },
     onRequestReset: () => renderer?.openResetDialog(),
     onConfirmReset: () => {
       const nextState = controller.queueResetAll();
-      renderer?.renderState(nextState, "Tous les compteurs ont été remis à zéro.");
+      const bundle = getLocaleBundle(nextState.locale);
+      renderer?.renderState(nextState, bundle.resetDoneMessage);
     },
     onToggleTheme: () => {
       const currentTheme = controller.readState().themeId;
       const nextTheme = toggleDesignTheme(currentTheme);
       const nextState = controller.selectTheme(nextTheme);
-      const themeName = findDesignTheme(nextTheme).name;
-      renderer?.renderState(nextState, `Thème : ${themeName}.`);
+      const bundle = getLocaleBundle(nextState.locale);
+      const themeName =
+        nextTheme === "noir" ? bundle.themeDarkName : bundle.themeLightName;
+      renderer?.renderState(nextState, `${bundle.themeWord}: ${themeName}.`);
+    },
+    onSelectLocale: (preference: LocalePreference) => {
+      const nextState = controller.selectLocale(preference);
+      const bundle = getLocaleBundle(nextState.locale);
+      renderer?.renderState(
+        nextState,
+        `${bundle.languageDialogTitle}: ${bundle.nativeName}.`
+      );
     },
     onSync: () => {
       void controller.syncFromServer().then((nextState) => {
+        const bundle = getLocaleBundle(nextState.locale);
         const message =
           nextState.syncMode === "server"
-            ? "Compteurs synchronisés."
-            : "Serveur inaccessible, mémoire locale active.";
+            ? bundle.syncSuccessMessage
+            : bundle.syncOfflineMessage;
         renderer?.renderState(nextState, message);
       });
     }

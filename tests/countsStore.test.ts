@@ -209,3 +209,23 @@ test("CafeCountsController switches to static mode on 404 backend and stops API 
   assert.equal(afterReset.snapshot.total, 0);
   assert.equal(remote.callCount, 1);
 });
+
+test("CafeCountsController detects system language and persists manual override", () => {
+  const storage = new FakeStorageGateway();
+  const remote = new FakeRemoteCountsGateway();
+  const controller = new CafeCountsController(storage, remote, undefined, ["pt-BR"]);
+
+  assert.equal(controller.readState().localePref, "auto");
+  assert.equal(controller.readState().locale, "pt");
+
+  const manual = controller.selectLocale("de");
+  assert.equal(manual.localePref, "de");
+  assert.equal(manual.locale, "de");
+
+  const reloaded = new CafeCountsController(storage, remote, undefined, ["pt-BR"]);
+  assert.equal(reloaded.readState().localePref, "de");
+  assert.equal(reloaded.readState().locale, "de");
+
+  const backToAuto = reloaded.selectLocale("auto");
+  assert.equal(backToAuto.locale, "pt");
+});

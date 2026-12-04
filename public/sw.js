@@ -1,4 +1,4 @@
-const CACHE_NAME = "mon-cafe-v4";
+const CACHE_NAME = "mon-cafe-v5";
 
 const APP_SHELL_ASSETS = [
   "./",
@@ -14,7 +14,9 @@ const APP_SHELL_ASSETS = [
   "./js/client/iconSvg.js",
   "./js/client/pendingQueue.js",
   "./js/shared/designThemes.js",
-  "./js/shared/drinkCatalog.js"
+  "./js/shared/drinkCatalog.js",
+  "./js/shared/i18n.js",
+  "./js/shared/localeCatalog.js"
 ];
 
 self.addEventListener("install", (event) => {

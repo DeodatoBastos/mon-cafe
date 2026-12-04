@@ -4,6 +4,13 @@ import {
   type DesignThemeId
 } from "../shared/designThemes.js";
 import {
+  DEFAULT_LOCALE_PREFERENCE,
+  isLocalePreference,
+  resolveActiveLocale,
+  type LocaleId,
+  type LocalePreference
+} from "../shared/i18n.js";
+import {
   applyDrinkDelta,
   buildDrinkSnapshot,
   createEmptyDrinkCounts,
@@ -20,6 +27,7 @@ import {
 const COUNTS_STORAGE_KEY = "comptoir-cafe:snapshot:v1";
 const THEME_STORAGE_KEY = "comptoir-cafe:theme:v1";
 const QUEUE_STORAGE_KEY = "mon-cafe:queue:v1";
+const LOCALE_STORAGE_KEY = "mon-cafe:locale:v1";
 const REQUEST_TIMEOUT_MS = 3500;
 
 export type SyncMode = "server" | "local" | "static";
@@ -55,6 +63,8 @@ export interface UndoRecord {
 export interface CafeViewState {
   readonly snapshot: DrinkSnapshot;
   readonly themeId: DesignThemeId;
+  readonly localePref: LocalePreference;
+  readonly locale: LocaleId;
   readonly syncMode: SyncMode;
   readonly canUndo: boolean;
   readonly pendingCount: number;
@@ -147,8 +157,10 @@ export class CafeCountsController {
   private readonly storage: StorageGateway;
   private readonly remote: RemoteCountsGateway;
   private readonly onStateChange: StateChangeListener | undefined;
+  private readonly systemLanguages: readonly string[];
   private snapshot: DrinkSnapshot;
   private themeId: DesignThemeId;
+  private localePref: LocalePreference;
   private syncMode: SyncMode = "local";
   private pendingOps: PendingMutation[];
   private readonly undoStack: UndoRecord[] = [];
@@ -157,13 +169,16 @@ export class CafeCountsController {
   constructor(
     storage: StorageGateway,
     remote: RemoteCountsGateway,
-    onStateChange?: StateChangeListener
+    onStateChange?: StateChangeListener,
+    systemLanguages: readonly string[] = []
   ) {
     this.storage = storage;
     this.remote = remote;
     this.onStateChange = onStateChange;
+    this.systemLanguages = systemLanguages;
     this.snapshot = this.loadLocalSnapshot();
     this.themeId = this.loadSavedTheme();
+    this.localePref = this.loadSavedLocale();
     this.pendingOps = parsePendingQueue(this.storage.readItem(QUEUE_STORAGE_KEY));
   }
 
@@ -171,6 +186,8 @@ export class CafeCountsController {
     return {
       snapshot: this.snapshot,
       themeId: this.themeId,
+      localePref: this.localePref,
+      locale: resolveActiveLocale(this.localePref, this.systemLanguages),
       syncMode: this.syncMode,
       canUndo: this.undoStack.length > 0,
       pendingCount: this.pendingOps.length
@@ -282,6 +299,16 @@ export class CafeCountsController {
     return this.readState();
   }
 
+  /**
+   * Persist a manual language choice or return to automatic system language detection.
+   * Example: `const state = controller.selectLocale("en");`
+   */
+  selectLocale(preference: LocalePreference): CafeViewState {
+    this.localePref = preference;
+    this.storage.writeItem(LOCALE_STORAGE_KEY, preference);
+    return this.readState();
+  }
+
   private async drainPendingQueue(): Promise<CafeViewState> {
     let lastServerSnapshot: DrinkSnapshot | null = null;
     while (this.pendingOps.length > 0) {
@@ -382,5 +409,13 @@ export class CafeCountsController {
       return saved;
     }
     return DEFAULT_DESIGN_THEME;
+  }
+
+  private loadSavedLocale(): LocalePreference {
+    const saved = this.storage.readItem(LOCALE_STORAGE_KEY);
+    if (saved !== null && isLocalePreference(saved)) {
+      return saved;
+    }
+    return DEFAULT_LOCALE_PREFERENCE;
   }
 }

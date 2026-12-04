@@ -17,6 +17,7 @@ A simple, mobile-first Progressive Web App (PWA) for counting hot drinks in Fren
 ## Features
 
 - One-tap counting (`+` / `-` and tap-to-increment cards) with a live **Total servi** counter and reset confirmation dialog.
+- Automatic system language detection with a manual switcher for French (`FR`), English (`EN`), Portuguese (`PT`), German (`DE`), and Spanish (`ES`), translating both UI controls and drink names.
 - Light (**Bistrot Parisien**) and dark (**Espresso Noir**) themes via the moon/sun button.
 - Works offline as an installable mobile PWA (`Add to Home Screen`), saving counts in `localStorage`.
 - Optional self-hosted Node.js server mode (`data/counts.json`) with automatic background sync across devices (for example over Tailscale).

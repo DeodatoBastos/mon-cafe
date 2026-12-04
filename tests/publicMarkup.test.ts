@@ -12,10 +12,13 @@ test("index.html uses Mon Café branding, sync icon button, and sun/moon toggle"
   assert.equal(DESIGN_THEMES[0]?.id, "bistrot");
   assert.equal(DEFAULT_DESIGN_THEME, "bistrot");
   assert.match(html, /<title>Mon Café<\/title>/);
-  assert.match(html, /<h1>Mon Café<\/h1>/);
+  assert.match(html, /<h1 id="app-title">Mon Café<\/h1>/);
   assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\.\/icon\.svg">/);
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.json">/);
   assert.match(html, /id="sync-btn"/);
+  assert.match(html, /id="lang-btn"/);
+  assert.match(html, /id="lang-dialog"/);
+  assert.match(html, /id="close-lang-btn"/);
   assert.match(html, /id="theme-toggle-btn"/);
   assert.doesNotMatch(html, /Comptoir Café/);
   assert.doesNotMatch(html, /id="sync-status"/);
@@ -42,5 +45,7 @@ test("sw.js precaches all app shell assets with relative paths and excludes /api
   assert.match(sw, /"\.\/styles\.css"/);
   assert.match(sw, /"\.\/js\/client\/cafeApp\.js"/);
   assert.match(sw, /"\.\/js\/client\/pendingQueue\.js"/);
+  assert.match(sw, /"\.\/js\/shared\/i18n\.js"/);
+  assert.match(sw, /"\.\/js\/shared\/localeCatalog\.js"/);
   assert.match(sw, /pathname\.includes\("\/api\/"\)/);
 });

@@ -225,6 +225,17 @@ button:focus-visible {
   place-items: center;
 }
 
+.lang-code-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.close-icon-btn {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .header-icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
@@ -379,6 +390,45 @@ button:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 0.6rem;
+}
+
+.lang-grid {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lang-option {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.lang-option[aria-pressed="true"] {
+  border-color: var(--bg-accent);
+  border-width: 2px;
+  background-color: var(--bg-accent-soft);
+}
+
+.lang-badge {
+  min-inline-size: 2.8rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--bg-accent);
+  background-color: var(--bg-accent-soft);
+  border-radius: 8px;
+  padding: 0.25rem 0.4rem;
+}
+
+.lang-name {
+  font-size: 0.98rem;
+  font-weight: 600;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
