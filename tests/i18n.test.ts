@@ -34,7 +34,7 @@ test("resolveActiveLocale honors manual preference over system language", () => 
 test("every supported locale defines complete translations for all seven drinks", () => {
   assert.equal(LOCALE_CATALOG.length, 5);
   for (const bundle of LOCALE_CATALOG) {
-    assert.ok(bundle.appTitle.length > 0);
+    assert.equal(bundle.appTitle, "Mon Café");
     for (const entry of DRINK_CATALOG) {
       const copy = getDrinkCopy(bundle.id, entry.slug);
       assert.ok(copy.label.length > 0, `Missing label for ${bundle.id}/${entry.slug}`);

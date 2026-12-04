@@ -1,4 +1,4 @@
-const CACHE_NAME = "mon-cafe-v5";
+const CACHE_NAME = "mon-cafe-v6";
 
 const APP_SHELL_ASSETS = [
   "./",
